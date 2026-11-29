@@ -27,11 +27,11 @@ function EventRow({ item, muted }) {
       <div className="min-w-0 flex-1 md:grid md:grid-cols-12 md:gap-8">
         <div className="md:col-span-7">
           <h3 className="text-display-s">{item.title}</h3>
-          <p className="mt-2 text-ink-2">{item.detail}</p>
+          {item.detail && <p className="mt-2 text-ink-2">{item.detail}</p>}
         </div>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.9375rem] md:col-span-5 md:mt-1">
           <dt className="text-ink-2">Time</dt><dd>{item.time}</dd>
-          <dt className="text-ink-2">Where</dt><dd>{item.place}</dd>
+          {item.place && (<><dt className="text-ink-2">Where</dt><dd>{item.place}</dd></>)}
         </dl>
       </div>
     </li>
@@ -65,7 +65,16 @@ export default function Events() {
 
       <section aria-labelledby="prog-title" className="border-t hairline bg-paper-2 py-section">
         <div className="container-site">
-          <SectionHeading eyebrow="Monthly programme" title={<span id="prog-title">Coming up</span>} className="mb-10" />
+          <div className="mb-12 grid gap-8 lg:grid-cols-12 lg:items-end">
+            <SectionHeading eyebrow={`${programme.label} programme`} title={<span id="prog-title">Coming up</span>} className="lg:col-span-5" />
+            {programme.theme && (
+              <figure className="border-l-2 border-plum pl-6 lg:col-span-6 lg:col-start-7" data-reveal>
+                <p className="text-eyebrow font-semibold uppercase text-plum">Theme for the month · {programme.themeRef}</p>
+                <blockquote className="mt-3 font-display text-display-m italic">{programme.theme}</blockquote>
+                {programme.themeNote && <p className="mt-4 max-w-prose text-ink-2">{programme.themeNote}</p>}
+              </figure>
+            )}
+          </div>
 
           {upcoming.length ? (
             <ul className="border-t-2 border-ink">{upcoming.map((it) => <EventRow key={it.start + it.title} item={it} />)}</ul>
