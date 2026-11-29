@@ -65,21 +65,26 @@ export const weekly = [
 // Dated programme. Past items are hidden automatically on the Events page.
 // Update this list each month from the church bulletin.
 export const programme = {
-  label: "September 2026",
+  label: "December 2026",
+  theme: "Divine Encounter for Complete Joy",
+  themeRef: "Luke 2:10",
+  themeNote:
+    "Welcome to the last month of the year. May we experience divine encounters that turn every sorrow into joy, every expectation into testimony, and every challenge into a celebration of God's faithfulness.",
   items: [
-    { start: "2026-08-30", end: "2026-09-02", title: "Family Week", detail: "Christian Family Growing Together in Christ (Hebrews 10:23–25). Guest Minister: Rev. Mike Babatunde.", time: "As scheduled", place: "Church Auditorium" },
-    { start: "2026-09-03", title: "Let My Gate Be Opened", detail: "Abiding for Fruitfulness (John 15:4).", time: "5:30 PM", place: "Virtual" },
-    { start: "2026-09-06", title: "Monthly Thanksgiving Service", detail: "Celebrate God's faithfulness with grateful hearts.", time: "9:30 AM", place: "Church Auditorium" },
-    { start: "2026-09-06", title: "Discipleship Class", detail: "Be equipped for effective Christian living and service. Also on 20 September.", time: "8:00 AM", place: "Designated classes" },
-    { start: "2026-09-06", title: "Sunday School Preparatory Class", detail: "Deepen your understanding of God's Word and its application. Also on 20 September.", time: "10:00 AM", place: "Sunday School classes" },
-    { start: "2026-09-08", title: "Church Council Meeting", detail: "Prayer, planning and kingdom advancement.", time: "5:30 PM", place: "Church Auditorium" },
-    { start: "2026-09-13", title: "Single and Useful", detail: "Topic: Love that lasts (1 Corinthians 13).", time: "12:00 Noon", place: "Church Auditorium" },
-    { start: "2026-09-13", title: "G.A. Week", detail: "Topic to be announced.", time: "9:30 AM", place: "Church Auditorium" },
-    { start: "2026-09-13", title: "Home Fellowship", detail: "Warmth, prayer and growth in small groups. Also on 27 September.", time: "5:30 PM", place: "Various centres" },
-    { start: "2026-09-18", title: "Intercessory Night", detail: "Special intercession for homes. Topic: Heal Our Homes (Song of Solomon 2:15).", time: "5:30 PM", place: "Virtual" },
-    { start: "2026-09-20", title: "Discipleship Class", detail: "Second session this month.", time: "8:00 AM", place: "Designated classes" },
-    { start: "2026-09-20", title: "Sunday School Preparatory Class", detail: "Second session this month.", time: "10:00 AM", place: "Sunday School classes" },
-    { start: "2026-09-27", title: "Home Fellowship", detail: "Second meeting this month.", time: "5:30 PM", place: "Various centres" },
+    { start: "2026-12-01", end: "2026-12-03", title: "Let My Gate Be Opened", detail: "Theme: Divine Encounter for Complete Joy (Luke 2:10).", time: "5:30 PM daily" },
+    { start: "2026-12-05", title: "Sunday School Preparatory Class", detail: "Also on 19 December.", time: "10:00 AM" },
+    { start: "2026-12-06", title: "Communion Service", time: "7:45 AM" },
+    { start: "2026-12-08", title: "Church Council Meeting", time: "5:30 PM", place: "Church Auditorium" },
+    { start: "2026-12-13", title: "Single & Useful", detail: "Topic to be announced.", time: "12:00 Noon", place: "Church Auditorium" },
+    { start: "2026-12-13", end: "2026-12-19", title: "Unveil 2027", detail: "Theme: In Jesus' Name (Acts 3:16).", time: "5:30 PM (Mon–Fri) · 12:00 Noon (Sat)" },
+    { start: "2026-12-13", title: "Home Fellowship", detail: "Also on 27 December.", time: "5:30 PM", place: "Designated centres" },
+    { start: "2026-12-19", title: "Sunday School Preparatory Class", detail: "Second session this month.", time: "10:00 AM" },
+    { start: "2026-12-20", title: "Christmas Carol", detail: "Theme: Emmanuel (Matthew 1:23).", time: "5:00 PM" },
+    { start: "2026-12-25", title: "Christmas Service", time: "8:30 AM" },
+    { start: "2026-12-27", title: "Home Fellowship", detail: "Second meeting this month.", time: "5:30 PM", place: "Designated centres" },
+    { start: "2026-12-31", title: "Crossover Service", time: "9:00 PM" },
+    // Bulletin says "Peniel 2028" with January 2027 dates. CONFIRM the year in the title.
+    { start: "2027-01-04", end: "2027-01-24", title: "Peniel", detail: "21 days of fasting and prayer to begin the new year.", time: "As scheduled" },
   ],
 };
 
