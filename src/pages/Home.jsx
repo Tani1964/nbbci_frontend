@@ -7,6 +7,7 @@ import { recordings } from "../data/media";
 import { usePageMeta, useReveal } from "../lib/hooks";
 import { takeIntro } from "../lib/intro";
 import { useSeason } from "../lib/season";
+import { ChristmasLights, Confetti, SantaHat, useBurstOnView } from "../components/festive";
 import { ArrowLink, ButtonLink, Photo, Picture, Scripture, SectionHeading } from "../components/ui";
 import { FindUs, SundayTimeline, WeeklyRhythm } from "../components/sections";
 
@@ -79,6 +80,7 @@ function CrestIntro({ onSkip, onDone, season }) {
             ))}
             <span className="medal-face medal-back"><img src={CREST} alt="" /></span>
             <span className="medal-face medal-front"><img src={CREST} alt="" /></span>
+            {season?.id === "christmas" && <SantaHat className="medal-hat" />}
           </div>
         </div>
       </div>
@@ -150,7 +152,13 @@ function Hero({ season }) {
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(26,10,20,0.6)_0%,rgba(26,10,20,0.2)_28%,rgba(26,10,20,0.6)_60%,rgba(26,10,20,0.94)_100%)]" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(26,10,20,0.55)_0%,rgba(26,10,20,0)_65%)]" />
 
-      {season?.id === "christmas" && <Starlight />}
+      {season?.id === "christmas" && (
+        <>
+          <Starlight />
+          <ChristmasLights className="hero-lights absolute inset-x-0 top-[68px] z-10 md:top-[76px]" />
+          <Confetti className="hero-confetti z-20" count={42} delay={mode === "hero-cinematic" ? 3.5 : 0.4} />
+        </>
+      )}
 
       {!introDone && <CrestIntro season={season} onSkip={skip} onDone={() => setIntroDone(true)} />}
 
@@ -197,10 +205,13 @@ function Hero({ season }) {
 const fmtDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 function ChristmasAtNewBirth({ season }) {
+  const [ref, burst] = useBurstOnView();
   const items = programme.items.filter((i) => i.season === "christmas" && new Date(`${i.start}T23:59`) >= new Date());
   return (
-    <section aria-labelledby="christmas-title" className="season-feature relative overflow-hidden text-cream">
-      <div className="container-site relative py-section">
+    <section ref={ref} aria-labelledby="christmas-title" className="season-feature relative overflow-hidden text-cream">
+      <ChristmasLights className="absolute inset-x-0 top-0 z-10" />
+      {burst && <Confetti count={46} seed={21} className="z-0" />}
+      <div className="container-site relative z-[1] py-section">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-8">
             <BethlehemStar className="mb-6 h-24 w-auto lg:hidden" />

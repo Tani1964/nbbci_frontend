@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { seasons } from "../data/seasons";
 
 const mmdd = (d) => `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -18,14 +17,11 @@ export function getActiveSeason(date = new Date()) {
   );
 }
 
-/** Active season for components; also sets `season-<id>` on <html> for global styling. */
+// Decided once per page load, so every component agrees.
+const active = typeof window !== "undefined" ? getActiveSeason() : null;
+if (active) document.documentElement.classList.add(`season-${active.id}`);
+
+/** The active season (or null). */
 export function useSeason() {
-  const [season] = useState(() => getActiveSeason());
-  useEffect(() => {
-    if (!season) return;
-    const cls = `season-${season.id}`;
-    document.documentElement.classList.add(cls);
-    return () => document.documentElement.classList.remove(cls);
-  }, [season]);
-  return season;
+  return active;
 }
