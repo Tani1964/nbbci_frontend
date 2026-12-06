@@ -274,10 +274,14 @@
 .season-christmas { --ochre: 226 176 85; }
 .season-christmas.dark { --ochre: 236 192 105; }
 
-.season-feature {
-  background-color: #10352a;
-  background-image: radial-gradient(60% 80% at 85% 0%, rgba(242, 199, 107, 0.16), transparent 60%);
-}
+.season-feature { --accent: #f2c76b; }
+.season-accent { color: var(--accent); }
+.season-feature--christmas { background-color: #10352a; background-image: radial-gradient(60% 80% at 85% 0%, rgba(242, 199, 107, 0.16), transparent 60%); }
+.season-feature--newyear { --accent: #e8cf96; background-color: #0e1630; background-image: radial-gradient(55% 75% at 80% 10%, rgba(232, 207, 150, 0.18), transparent 60%); }
+.season-feature--easter { --accent: #f3d27a; background-color: #2b1846; background-image: radial-gradient(70% 90% at 75% 100%, rgba(251, 231, 166, 0.22), transparent 60%); }
+
+.season-newyear { --ochre: 222 196 138; }
+.season-easter { --ochre: 236 198 108; }
 
 .starlight span {
   position: absolute;
@@ -304,7 +308,7 @@
   .starlight span { opacity: 0; animation: twinkle 3.2s ease-in-out var(--d, 0s) infinite; }
   .hero-cinematic .starlight { animation: fade-in 1.2s ease 3.6s both; }
   .hero-cinematic .intro-star { animation: star-rise 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1.3s forwards; }
-  .season-feature svg { animation: star-glow 5s ease-in-out infinite alternate; }
+  .season-emblem { animation: star-glow 5s ease-in-out infinite alternate; }
 }
 @media (prefers-reduced-motion: reduce) {
   .intro-star { opacity: 1; }
@@ -363,3 +367,48 @@
   80% { opacity: 1; }
   100% { opacity: 0; transform: translate3d(var(--drift), 108vh, 0) rotate(var(--spin)) rotateX(540deg); }
 }
+
+/* ---------- New Year: fireworks ---------- */
+.burst { position: absolute; width: 0; height: 0; transform: scale(var(--sc, 1)); }
+.burst i {
+  position: absolute; left: -1px; top: -6px;
+  width: 2px; height: 12px; border-radius: 2px;
+  background: linear-gradient(to top, var(--c), transparent);
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(0);
+  box-shadow: 0 0 6px var(--c);
+}
+.intro-fireworks { position: absolute; inset: 0; }
+
+/* ---------- Easter: dawn rays ---------- */
+.dawn-rays { opacity: 0.32; mix-blend-mode: screen; }
+/* In the hero the light comes softly from the right and never sits behind the headline */
+.hero-rays {
+  opacity: 0.2;
+  transform: scaleY(-1); /* light streams down from above, like sun through the windows */
+  -webkit-mask-image: linear-gradient(to right, transparent 25%, #000 75%);
+  mask-image: linear-gradient(to right, transparent 25%, #000 75%);
+}
+.intro-rays { position: absolute; left: 50%; top: 50%; width: 260%; height: 130%; transform: translate(-50%, -100%); opacity: 0.5; }
+.dawn-rays-spin { transform-origin: 0 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .burst i { animation: firework 7s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) infinite; }
+  .hero-cinematic .hero-fireworks { animation: fade-in 1.4s ease 3.4s both; }
+  .hero-cinematic .hero-rays { animation: rays-in 1.6s ease 3.4s both; }
+  .dawn-rays-spin { animation: rays-sway 18s ease-in-out infinite alternate; }
+  .hero-cinematic .intro-rays { animation: fade-in 1.6s ease 0.6s both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .burst i { opacity: 0.6; transform: rotate(var(--a)) translateY(-34px); }
+}
+
+@keyframes firework {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scaleY(0.3); }
+  4% { opacity: 1; }
+  14% { opacity: 1; transform: rotate(var(--a)) translateY(-38px) scaleY(1); }
+  26% { opacity: 0; transform: rotate(var(--a)) translateY(-52px) scaleY(0.6); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-52px) scaleY(0.6); }
+}
+@keyframes rays-in { from { opacity: 0; } to { opacity: 0.2; } }
+@keyframes rays-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
