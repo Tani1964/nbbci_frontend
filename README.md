@@ -37,3 +37,18 @@ Redirects: `/home` shows the homepage; `/resources` (old giving page) goes to `/
 
 - Formspree forms (contact `xpwzpljq`, counselling `xvgokqba`, prayer `myzyepdq`)
 - NBBCI Radio embed, SociableKit Facebook widgets, YouTube, social links
+
+## Seasonal themes
+
+The site dresses itself for church seasons automatically, every year (`src/data/seasons.js`):
+
+| Season | Dates | Look |
+|---|---|---|
+| Christmas | 1–27 December | Santa hat on the crest, Christmas lights, starlight, Star of Bethlehem, red/green/gold confetti |
+| New Year | 28 December – 7 January | Gold fireworks, starburst, champagne confetti, "Crossing over into {next year}" |
+| Easter | Palm Sunday – Easter Monday (computed each year) | Dawn light rays, sunrise cross, lily-petal confetti, "He is risen" |
+
+- **Preview any season** on any date: add `?season=christmas`, `?season=newyear` or `?season=easter` to a URL; `?season=none` turns seasons off.
+- **Feature a service** in a season's homepage section: add `season: "christmas"` (or an array such as `["christmas", "newyear"]`) to the item in `programme` in `src/data/church.js`.
+- **Change dates, wording or scripture** in `src/data/seasons.js`.
+- Decorations are SVG/CSS only (no extra downloads); motion is off for visitors who prefer reduced motion.

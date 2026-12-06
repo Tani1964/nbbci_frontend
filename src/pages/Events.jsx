@@ -27,7 +27,7 @@ function EventRow({ item, muted }) {
       <div className="min-w-0 flex-1 md:grid md:grid-cols-12 md:gap-8">
         <div className="md:col-span-7">
           <h3 className="text-display-s">
-            {item.season === "christmas" && (
+            {item.season && (
               <svg viewBox="0 0 24 24" className="mr-2 inline-block h-[0.8em] w-[0.8em] -translate-y-[0.05em] text-ochre" aria-hidden>
                 <path fill="currentColor" d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z" />
               </svg>

@@ -6,8 +6,8 @@ import { ministries } from "../data/ministries";
 import { recordings } from "../data/media";
 import { usePageMeta, useReveal } from "../lib/hooks";
 import { takeIntro } from "../lib/intro";
-import { useSeason } from "../lib/season";
-import { ChristmasLights, Confetti, SantaHat, useBurstOnView } from "../components/festive";
+import { inSeason, useSeason } from "../lib/season";
+import { BethlehemStar, ChristmasLights, Confetti, DawnRays, Fireworks, SantaHat, SeasonEmblem, Starlight, useBurstOnView } from "../components/festive";
 import { ArrowLink, ButtonLink, Photo, Picture, Scripture, SectionHeading } from "../components/ui";
 import { FindUs, SundayTimeline, WeeklyRhythm } from "../components/sections";
 
@@ -27,47 +27,18 @@ const HERO_PLACEHOLDER = "data:image/webp;base64,UklGRjYBAABXRUJQVlA4ICoBAACwBgC
 const CREST = "/assets/church/brand/nbbc-logo-400.webp";
 const EDGE_LAYERS = 12;
 
-/** Eight-point star with long vertical rays: the Star of Bethlehem. */
-function BethlehemStar({ className = "" }) {
-  return (
-    <svg viewBox="0 0 100 160" className={className} aria-hidden>
-      <defs>
-        <radialGradient id="star-core" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#fff8e6" />
-          <stop offset="55%" stopColor="#f2c76b" />
-          <stop offset="100%" stopColor="#d69b3e" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="50" cy="70" r="26" fill="url(#star-core)" opacity="0.55" />
-      <path d="M50 0 L54 62 L50 70 L46 62 Z M50 160 L53 78 L50 70 L47 78 Z M10 70 L44 67 L50 70 L44 73 Z M90 70 L56 67 L50 70 L56 73 Z" fill="#f6d488" />
-      <path d="M28 48 L47 66 L50 70 L45 67 Z M72 48 L53 66 L50 70 L55 67 Z M28 92 L47 74 L50 70 L45 73 Z M72 92 L53 74 L50 70 L55 73 Z" fill="#f6d488" opacity="0.75" />
-      <circle cx="50" cy="70" r="4" fill="#fffaf0" />
-    </svg>
-  );
-}
-
-// Fixed positions so the starlight composes the same on every load
-const STARLIGHT = [
-  [6, 14, 0], [14, 30, 1.2], [22, 9, 2.1], [31, 22, 0.6], [40, 6, 1.8], [47, 28, 2.6], [55, 12, 0.3],
-  [63, 24, 1.5], [70, 8, 2.3], [77, 19, 0.9], [84, 11, 1.9], [91, 26, 0.4], [96, 7, 2.8], [36, 36, 1.1],
-  [59, 38, 2.4], [88, 34, 0.7], [18, 40, 2.0], [74, 33, 1.4],
-];
-function Starlight() {
-  return (
-    <div className="starlight pointer-events-none absolute inset-x-0 top-0 -z-[5] h-[55%]" aria-hidden>
-      {STARLIGHT.map(([x, y, d], i) => (
-        <span key={i} style={{ left: `${x}%`, top: `${y}%`, "--d": `${d}s`, "--s": i % 3 === 0 ? "3px" : "2px" }} />
-      ))}
-    </div>
-  );
-}
-
 /** First-visit intro: the crest as a 3D medallion, halo, name, then an iris opening onto the photo. */
 function CrestIntro({ onSkip, onDone, season }) {
   return (
     <div className="intro" onAnimationEnd={(e) => { if (e.target === e.currentTarget) onDone(); }}>
       <div className="intro-stage" aria-hidden>
-        {season?.id === "christmas" && <BethlehemStar className="intro-star" />}
+        {season?.emblem === "star" && <BethlehemStar className="intro-star" />}
+        {season?.decor?.rays && <DawnRays className="intro-rays" />}
+        {season?.decor?.fireworks && (
+          <Fireworks className="intro-fireworks" bursts={[
+            { x: -10, y: 5, d: 1.2, c: "#e8cf96", s: 0.9 }, { x: 108, y: 10, d: 1.7, c: "#fff1cc", s: 1 }, { x: 50, y: -28, d: 2.2, c: "#f2c76b", s: 0.8 },
+          ]} />
+        )}
         <svg className="intro-halo" viewBox="0 0 200 200">
           <circle className="halo-line" cx="100" cy="100" r="98" pathLength="1" />
           <circle className="halo-dots" cx="100" cy="100" r="90" pathLength="1" />
@@ -80,7 +51,7 @@ function CrestIntro({ onSkip, onDone, season }) {
             ))}
             <span className="medal-face medal-back"><img src={CREST} alt="" /></span>
             <span className="medal-face medal-front"><img src={CREST} alt="" /></span>
-            {season?.id === "christmas" && <SantaHat className="medal-hat" />}
+            {season?.decor?.hat && <SantaHat className="medal-hat" />}
           </div>
         </div>
       </div>
@@ -152,11 +123,13 @@ function Hero({ season }) {
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(26,10,20,0.6)_0%,rgba(26,10,20,0.2)_28%,rgba(26,10,20,0.6)_60%,rgba(26,10,20,0.94)_100%)]" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(26,10,20,0.55)_0%,rgba(26,10,20,0)_65%)]" />
 
-      {season?.id === "christmas" && (
+      {season && (
         <>
-          <Starlight />
-          <ChristmasLights className="hero-lights absolute inset-x-0 top-[68px] z-10 md:top-[76px]" />
-          <Confetti className="hero-confetti z-20" count={42} delay={mode === "hero-cinematic" ? 3.5 : 0.4} />
+          {season.decor.starlight && <Starlight className="-z-[5]" />}
+          {season.decor.rays && <DawnRays className="hero-rays absolute -right-[12%] top-0 -z-[5] h-[85%] w-[80%]" />}
+          {season.decor.fireworks && <Fireworks className="hero-fireworks -z-[5] h-[55%]" />}
+          {season.decor.lights && <ChristmasLights className="hero-lights absolute inset-x-0 top-[68px] z-10 md:top-[76px]" />}
+          <Confetti className="hero-confetti z-20" count={52} colours={season.confetti} petals={season.decor.petals} delay={mode === "hero-cinematic" ? 3.5 : 0.4} />
         </>
       )}
 
@@ -204,37 +177,40 @@ function Hero({ season }) {
 
 const fmtDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
-function ChristmasAtNewBirth({ season }) {
+/** Homepage section for the active season, styled by `season-feature--<id>`. */
+function SeasonFeature({ season }) {
   const [ref, burst] = useBurstOnView();
-  const items = programme.items.filter((i) => i.season === "christmas" && new Date(`${i.start}T23:59`) >= new Date());
+  const items = programme.items.filter((i) => inSeason(i, season.id) && new Date(`${i.end ?? i.start}T23:59`) >= new Date());
+  const [lead, accent, tail] = season.title;
   return (
-    <section ref={ref} aria-labelledby="christmas-title" className="season-feature relative overflow-hidden text-cream">
-      <ChristmasLights className="absolute inset-x-0 top-0 z-10" />
-      {burst && <Confetti count={46} seed={21} className="z-0" />}
+    <section ref={ref} aria-labelledby="season-title" className={`season-feature season-feature--${season.id} relative overflow-hidden text-cream`}>
+      {season.decor.lights && <ChristmasLights className="absolute inset-x-0 top-0 z-10" />}
+      {season.decor.fireworks && <Fireworks className="z-0 opacity-70" />}
+      {burst && <Confetti count={52} seed={21} colours={season.confetti} petals={season.decor.petals} className="z-0" />}
       <div className="container-site relative z-[1] py-section">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-8">
-            <BethlehemStar className="mb-6 h-24 w-auto lg:hidden" />
-            <p className="eyebrow mb-5 !text-[#f2c76b]" data-reveal>{season.eyebrow}</p>
-            <h2 id="christmas-title" className="text-display-l text-cream" data-reveal>
-              Good tidings of <em className="text-[#f2c76b]">great joy</em>.
+            <SeasonEmblem kind={season.emblem} className="season-emblem mb-6 h-24 w-auto lg:hidden" />
+            <p className="eyebrow season-accent mb-5" data-reveal>{season.eyebrow}</p>
+            <h2 id="season-title" className="text-display-l text-cream" data-reveal>
+              {lead}<em className="season-accent">{accent}</em>{tail}
             </h2>
             <figure className="mt-8 max-w-xl" data-reveal>
               <blockquote className="font-display text-display-s italic text-cream/90">&ldquo;{season.verse}&rdquo;</blockquote>
-              <figcaption className="mt-3 text-eyebrow font-semibold uppercase text-[#f2c76b]">{season.verseRef}</figcaption>
+              <figcaption className="season-accent mt-3 text-eyebrow font-semibold uppercase">{season.verseRef}</figcaption>
             </figure>
           </div>
-          {/* The star gets its own column so its rays never cross the text */}
+          {/* The emblem gets its own column so it never crosses the text */}
           <div className="hidden justify-center lg:col-span-4 lg:flex">
-            <BethlehemStar className="h-80 w-auto" />
+            <SeasonEmblem kind={season.emblem} className="season-emblem h-80 w-auto" />
           </div>
         </div>
 
         {items.length > 0 && (
-          <ul className="mt-14 grid border-t border-cream/20 md:grid-cols-3">
+          <ul className={`mt-14 grid border-t border-cream/20 ${items.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
             {items.map((it, i) => (
               <li key={it.title} className="border-b border-cream/20 py-8 md:border-b-0 md:border-l md:px-8 md:first:border-l-0 md:first:pl-0" data-reveal style={{ "--reveal-delay": `${i * 110}ms` }}>
-                <p className="text-eyebrow font-semibold uppercase text-[#f2c76b]">{fmtDay(it.start)}</p>
+                <p className="season-accent text-eyebrow font-semibold uppercase">{fmtDay(it.start)}{it.end ? ` – ${fmtDay(it.end)}` : ""}</p>
                 <h3 className="mt-3 text-display-m text-cream">{it.title}</h3>
                 <p className="mt-2 text-cream/80">{it.time}{it.place ? ` · ${it.place}` : ""}</p>
                 {it.detail && <p className="mt-1 text-sm text-cream/65">{it.detail}</p>}
@@ -245,7 +221,7 @@ function ChristmasAtNewBirth({ season }) {
 
         <div className="mt-12 flex flex-wrap gap-3" data-reveal>
           <ButtonLink to="/visit" variant="light">Plan your visit</ButtonLink>
-          <ButtonLink to="/events" variant="outline-light">Full December programme</ButtonLink>
+          <ButtonLink to="/events" variant="outline-light">See the programme</ButtonLink>
         </div>
       </div>
     </section>
@@ -526,7 +502,7 @@ export default function Home() {
   return (
     <>
       <Hero season={season} />
-      {season?.id === "christmas" && <ChristmasAtNewBirth season={season} />}
+      {season && <SeasonFeature season={season} />}
       <ThemeOfTheYear />
       <WhoWeAre />
       <Pastor />
