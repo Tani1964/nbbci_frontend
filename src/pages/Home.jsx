@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PiArrowRight, PiPlayFill } from "react-icons/pi";
-import { about, church, pastor, sundayFlow, yearTheme } from "../data/church";
+import { about, church, pastor, programme, sundayFlow, yearTheme } from "../data/church";
 import { ministries } from "../data/ministries";
 import { recordings } from "../data/media";
 import { usePageMeta, useReveal } from "../lib/hooks";
 import { takeIntro } from "../lib/intro";
+import { useSeason } from "../lib/season";
 import { ArrowLink, ButtonLink, Photo, Picture, Scripture, SectionHeading } from "../components/ui";
 import { FindUs, SundayTimeline, WeeklyRhythm } from "../components/sections";
 
@@ -25,11 +26,47 @@ const HERO_PLACEHOLDER = "data:image/webp;base64,UklGRjYBAABXRUJQVlA4ICoBAACwBgC
 const CREST = "/assets/church/brand/nbbc-logo-400.webp";
 const EDGE_LAYERS = 12;
 
+/** Eight-point star with long vertical rays: the Star of Bethlehem. */
+function BethlehemStar({ className = "" }) {
+  return (
+    <svg viewBox="0 0 100 160" className={className} aria-hidden>
+      <defs>
+        <radialGradient id="star-core" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fff8e6" />
+          <stop offset="55%" stopColor="#f2c76b" />
+          <stop offset="100%" stopColor="#d69b3e" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="70" r="26" fill="url(#star-core)" opacity="0.55" />
+      <path d="M50 0 L54 62 L50 70 L46 62 Z M50 160 L53 78 L50 70 L47 78 Z M10 70 L44 67 L50 70 L44 73 Z M90 70 L56 67 L50 70 L56 73 Z" fill="#f6d488" />
+      <path d="M28 48 L47 66 L50 70 L45 67 Z M72 48 L53 66 L50 70 L55 67 Z M28 92 L47 74 L50 70 L45 73 Z M72 92 L53 74 L50 70 L55 73 Z" fill="#f6d488" opacity="0.75" />
+      <circle cx="50" cy="70" r="4" fill="#fffaf0" />
+    </svg>
+  );
+}
+
+// Fixed positions so the starlight composes the same on every load
+const STARLIGHT = [
+  [6, 14, 0], [14, 30, 1.2], [22, 9, 2.1], [31, 22, 0.6], [40, 6, 1.8], [47, 28, 2.6], [55, 12, 0.3],
+  [63, 24, 1.5], [70, 8, 2.3], [77, 19, 0.9], [84, 11, 1.9], [91, 26, 0.4], [96, 7, 2.8], [36, 36, 1.1],
+  [59, 38, 2.4], [88, 34, 0.7], [18, 40, 2.0], [74, 33, 1.4],
+];
+function Starlight() {
+  return (
+    <div className="starlight pointer-events-none absolute inset-x-0 top-0 -z-[5] h-[55%]" aria-hidden>
+      {STARLIGHT.map(([x, y, d], i) => (
+        <span key={i} style={{ left: `${x}%`, top: `${y}%`, "--d": `${d}s`, "--s": i % 3 === 0 ? "3px" : "2px" }} />
+      ))}
+    </div>
+  );
+}
+
 /** First-visit intro: the crest as a 3D medallion, halo, name, then an iris opening onto the photo. */
-function CrestIntro({ onSkip, onDone }) {
+function CrestIntro({ onSkip, onDone, season }) {
   return (
     <div className="intro" onAnimationEnd={(e) => { if (e.target === e.currentTarget) onDone(); }}>
       <div className="intro-stage" aria-hidden>
+        {season?.id === "christmas" && <BethlehemStar className="intro-star" />}
         <svg className="intro-halo" viewBox="0 0 200 200">
           <circle className="halo-line" cx="100" cy="100" r="98" pathLength="1" />
           <circle className="halo-dots" cx="100" cy="100" r="90" pathLength="1" />
@@ -50,7 +87,7 @@ function CrestIntro({ onSkip, onDone }) {
           <span key={w} style={{ "--i": i }}>{w}</span>
         ))}
       </p>
-      <p className="intro-tag" aria-hidden>Raising Fruitful Disciples · John 15:16</p>
+      <p className="intro-tag" aria-hidden>{season?.introTag ?? "Raising Fruitful Disciples · John 15:16"}</p>
       <button type="button" onClick={onSkip} className="intro-skip">Skip intro</button>
     </div>
   );
@@ -60,7 +97,7 @@ const HEADLINE = [
   { t: "A" }, { t: "family" }, { t: "raising" }, { t: "fruitful", em: true }, { t: "disciples." },
 ];
 
-function Hero() {
+function Hero({ season }) {
   const ref = useRef(null);
   // Decide once, on mount, whether this is the session's first (cinematic) visit
   const [mode, setMode] = useState(() => (takeIntro() ? "hero-cinematic" : "hero-quick"));
@@ -113,10 +150,12 @@ function Hero() {
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(26,10,20,0.6)_0%,rgba(26,10,20,0.2)_28%,rgba(26,10,20,0.6)_60%,rgba(26,10,20,0.94)_100%)]" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(26,10,20,0.55)_0%,rgba(26,10,20,0)_65%)]" />
 
-      {!introDone && <CrestIntro onSkip={skip} onDone={() => setIntroDone(true)} />}
+      {season?.id === "christmas" && <Starlight />}
+
+      {!introDone && <CrestIntro season={season} onSkip={skip} onDone={() => setIntroDone(true)} />}
 
       <div className="hero-copy container-site flex flex-1 flex-col justify-end pb-10 pt-32 md:pb-14">
-        <p className="hero-eyebrow eyebrow mb-6 !text-cream/85">New Birth Baptist Church · Ikorodu</p>
+        <p className="hero-eyebrow eyebrow mb-6 !text-cream/85">{season ? `${season.eyebrow} · Ikorodu` : "New Birth Baptist Church · Ikorodu"}</p>
         <h1 id="hero-title" className="max-w-[14ch] text-display-xl text-cream">
           {HEADLINE.map((w, i) => (
             <span key={w.t}>
@@ -149,6 +188,53 @@ function Hero() {
               <span className="text-[0.9375rem] text-cream/85">{s.title}</span>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const fmtDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+function ChristmasAtNewBirth({ season }) {
+  const items = programme.items.filter((i) => i.season === "christmas" && new Date(`${i.start}T23:59`) >= new Date());
+  return (
+    <section aria-labelledby="christmas-title" className="season-feature relative overflow-hidden text-cream">
+      <div className="container-site relative py-section">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-8">
+            <BethlehemStar className="mb-6 h-24 w-auto lg:hidden" />
+            <p className="eyebrow mb-5 !text-[#f2c76b]" data-reveal>{season.eyebrow}</p>
+            <h2 id="christmas-title" className="text-display-l text-cream" data-reveal>
+              Good tidings of <em className="text-[#f2c76b]">great joy</em>.
+            </h2>
+            <figure className="mt-8 max-w-xl" data-reveal>
+              <blockquote className="font-display text-display-s italic text-cream/90">&ldquo;{season.verse}&rdquo;</blockquote>
+              <figcaption className="mt-3 text-eyebrow font-semibold uppercase text-[#f2c76b]">{season.verseRef}</figcaption>
+            </figure>
+          </div>
+          {/* The star gets its own column so its rays never cross the text */}
+          <div className="hidden justify-center lg:col-span-4 lg:flex">
+            <BethlehemStar className="h-80 w-auto" />
+          </div>
+        </div>
+
+        {items.length > 0 && (
+          <ul className="mt-14 grid border-t border-cream/20 md:grid-cols-3">
+            {items.map((it, i) => (
+              <li key={it.title} className="border-b border-cream/20 py-8 md:border-b-0 md:border-l md:px-8 md:first:border-l-0 md:first:pl-0" data-reveal style={{ "--reveal-delay": `${i * 110}ms` }}>
+                <p className="text-eyebrow font-semibold uppercase text-[#f2c76b]">{fmtDay(it.start)}</p>
+                <h3 className="mt-3 text-display-m text-cream">{it.title}</h3>
+                <p className="mt-2 text-cream/80">{it.time}{it.place ? ` · ${it.place}` : ""}</p>
+                {it.detail && <p className="mt-1 text-sm text-cream/65">{it.detail}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-12 flex flex-wrap gap-3" data-reveal>
+          <ButtonLink to="/visit" variant="light">Plan your visit</ButtonLink>
+          <ButtonLink to="/events" variant="outline-light">Full December programme</ButtonLink>
         </div>
       </div>
     </section>
@@ -419,6 +505,7 @@ function Visit() {
 }
 
 export default function Home() {
+  const season = useSeason();
   usePageMeta({
     title: "",
     description: `${church.name}, ${church.town}: a Spirit-filled Baptist church raising fruitful disciples. Worship with us every Sunday at 9:30 AM, ${church.address.line1}, off Haruna Bus-stop, Ikorodu, Lagos.`,
@@ -427,7 +514,8 @@ export default function Home() {
   useReveal("home");
   return (
     <>
-      <Hero />
+      <Hero season={season} />
+      {season?.id === "christmas" && <ChristmasAtNewBirth season={season} />}
       <ThemeOfTheYear />
       <WhoWeAre />
       <Pastor />
