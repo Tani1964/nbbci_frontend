@@ -4,6 +4,8 @@ import { PiListBold, PiXBold, PiMoon, PiSun } from "react-icons/pi";
 import { church } from "../data/church";
 import { useTheme } from "../lib/theme";
 import { headerShouldAnimate } from "../lib/intro";
+import { useSeason } from "../lib/season";
+import { SantaHat } from "./festive";
 
 const NAV = [
   { label: "About", to: "/about-us" },
@@ -30,9 +32,13 @@ function ThemeToggle({ className = "" }) {
 }
 
 function Wordmark({ light }) {
+  const season = useSeason();
   return (
     <Link to="/" className="group flex items-center gap-3">
-      <img src="/assets/church/brand/nbbc-logo-96.webp" alt="" width="44" height="44" className="h-10 w-10 shrink-0 rounded-full bg-white md:h-11 md:w-11" />
+      <span className="relative shrink-0">
+        <img src="/assets/church/brand/nbbc-logo-96.webp" alt="" width="44" height="44" className="h-10 w-10 rounded-full bg-white md:h-11 md:w-11" />
+        {season?.id === "christmas" && <SantaHat className="header-hat absolute -left-[30%] -top-[50%] w-[86%]" style={{ transform: "scaleX(-1) rotate(22deg)" }} />}
+      </span>
       <span className="leading-none">
         <span className={`block font-display text-[1.15rem] tracking-[-0.01em] md:text-[1.3rem] ${light ? "text-cream" : "text-ink"}`}>New Birth Baptist Church</span>
         <span className={`mt-1 block text-[0.6875rem] font-semibold uppercase tracking-[0.2em] ${light ? "text-cream/75" : "text-ink-2"}`}>Ikorodu · Lagos</span>
