@@ -26,7 +26,14 @@ function EventRow({ item, muted }) {
       <DateBlock start={item.start} end={item.end} />
       <div className="min-w-0 flex-1 md:grid md:grid-cols-12 md:gap-8">
         <div className="md:col-span-7">
-          <h3 className="text-display-s">{item.title}</h3>
+          <h3 className="text-display-s">
+            {item.season === "christmas" && (
+              <svg viewBox="0 0 24 24" className="mr-2 inline-block h-[0.8em] w-[0.8em] -translate-y-[0.05em] text-ochre" aria-hidden>
+                <path fill="currentColor" d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z" />
+              </svg>
+            )}
+            {item.title}
+          </h3>
           {item.detail && <p className="mt-2 text-ink-2">{item.detail}</p>}
         </div>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.9375rem] md:col-span-5 md:mt-1">
