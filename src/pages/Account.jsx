@@ -9,9 +9,18 @@ import { toast } from "../components/Toast";
 import { useSignOut } from "../components/AccountMenu";
 
 function SignIn() {
-  const { signIn } = useAuth();
+  const { signIn, verifyCode } = useAuth();
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
   const [state, setState] = useState({ status: "idle", error: null });
+  const [check, setCheck] = useState({ status: "idle", error: null });
+  const submitCode = async (e) => {
+    e.preventDefault();
+    setCheck({ status: "checking", error: null });
+    const error = await verifyCode(email.trim(), code.replace(/\D/g, ""));
+    // On success the auth listener swaps this screen for the signed-in one.
+    setCheck(error ? { status: "idle", error: "That code didn't work. Check it against the latest email, or request a new one." } : { status: "done", error: null });
+  };
   const submit = async (e) => {
     e.preventDefault();
     setState({ status: "sending", error: null });
@@ -24,8 +33,17 @@ function SignIn() {
         <PiEnvelopeSimple aria-hidden className="mt-1 h-6 w-6 shrink-0 text-plum" />
         <div>
           <p className="font-display text-display-s">Check your email.</p>
-          <p className="mt-1 text-ink-2">We sent a sign-in link to <strong className="text-ink">{email}</strong>. Open it on this device to finish signing in. It expires in an hour.</p>
-          <button type="button" onClick={() => setState({ status: "idle", error: null })} className="mt-4 text-sm font-semibold underline underline-offset-4">Use a different email</button>
+          <p className="mt-1 text-ink-2">We sent a sign-in link and a code to <strong className="text-ink">{email}</strong>. Tap the link, or type the code here. Both expire in an hour.</p>
+          <form onSubmit={submitCode} className="mt-5 flex flex-wrap items-end gap-3">
+            <div>
+              <label htmlFor="acc-code" className="field-label">Code from the email</label>
+              <input id="acc-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" required value={code}
+                onChange={(e) => setCode(e.target.value)} className="field w-44 text-center font-mono text-lg tracking-[0.3em]" />
+            </div>
+            <button type="submit" disabled={check.status === "checking"} className="btn-primary">{check.status === "checking" ? "Checking…" : "Sign in"}</button>
+          </form>
+          {check.error && <p role="alert" className="mt-3 text-sm font-semibold text-[#b42318] dark:text-[#ff9b8f]">{check.error}</p>}
+          <button type="button" onClick={() => { setState({ status: "idle", error: null }); setCode(""); setCheck({ status: "idle", error: null }); }} className="mt-4 text-sm font-semibold underline underline-offset-4">Use a different email</button>
         </div>
       </div>
     );
@@ -45,8 +63,8 @@ function SignIn() {
         <ol className="grid gap-5">
           {[
             ["Enter your email", "The same steps whether it's your first time or you're coming back."],
-            ["Open the email we send you", "It comes from New Birth and contains a sign-in link. Check spam if it doesn't arrive within a few minutes."],
-            ["Tap the link", "You're signed in on that device. No password to create or remember."],
+            ["Open the email we send you", "It comes from New Birth Baptist Church. Check spam if it doesn't arrive within a few minutes."],
+            ["Tap the link, or type the code", "Either one signs you in. No password to create or remember."],
           ].map(([t, d], i) => (
             <li key={t} className="flex gap-4">
               <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-plum font-semibold text-plum">{i + 1}</span>
