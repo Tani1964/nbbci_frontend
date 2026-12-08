@@ -498,3 +498,6 @@
 .verse.block { position: relative; margin-bottom: 0.35em; }
 .verse.block > .verse-num { position: absolute; left: -1.7em; top: 0.55em; width: 1.4em; text-align: right; }
 @media (max-width: 639px) { .reader-text { padding-left: 1.4em; } }
+
+/* Yoruba, Igbo and Hausa scripture: a face that positions stacked tone marks (ọ́, ẹ̀). */
+.reader :is(:lang(yo), :lang(ig), :lang(ha)):not(sup) { font-family: "Noto Serif Variable", Georgia, serif; }

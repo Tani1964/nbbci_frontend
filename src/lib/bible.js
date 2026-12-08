@@ -9,11 +9,26 @@ import { BOOKS } from "../data/bibleBooks.js";
 export const API = "https://bible.helloao.org/api";
 export const SEARCH_API = "https://api.biblesupersearch.com/api";
 
+// group: how the picker sorts them. lang: BCP-47 tag for the text (screen readers, hyphenation).
+// search: the matching Bible SuperSearch text, or null if that translation can't be searched.
+// credit: attribution required by the licence (CC BY-SA 4.0 texts must name the rights holder).
+const CC_BY_SA = { href: "https://creativecommons.org/licenses/by-sa/4.0/", label: "CC BY-SA 4.0" };
+export const TRANSLATION_GROUPS = ["Modern English", "Classic English", "Nigerian languages"];
 export const TRANSLATIONS = [
-  { id: "BSB", label: "BSB", name: "Berean Standard Bible", note: "Modern English · Public domain", search: "web", url: "https://berean.bible/" },
-  { id: "ENGWEBP", label: "WEB", name: "World English Bible", note: "Modern English · Public domain", search: "web", url: "https://ebible.org/web/" },
-  { id: "eng_kjv", label: "KJV", name: "King James Version", note: "1611 English · Public domain", search: "kjv", url: "https://ebible.org/Scriptures/details.php?id=eng-kjv2006" },
-  { id: "eng_asv", label: "ASV", name: "American Standard Version (1901)", note: "Public domain", search: "asv", url: "https://ebible.org/Scriptures/details.php?id=eng-asv" },
+  { id: "BSB", label: "BSB", name: "Berean Standard Bible", group: "Modern English", lang: "en", note: "Modern English · Public domain", search: "web", url: "https://berean.bible/" },
+  { id: "ENGWEBP", label: "WEB", name: "World English Bible", group: "Modern English", lang: "en", note: "Modern English · Public domain", search: "web", url: "https://ebible.org/web/" },
+  { id: "eng_msb", label: "MSB", name: "Majority Standard Bible", group: "Modern English", lang: "en", note: "Modern English · Public domain", search: "web", url: "https://ebible.org/Scriptures/details.php?id=engmsb" },
+  { id: "eng_fbv", label: "FBV", name: "Free Bible Version", group: "Modern English", lang: "en", note: "Easy-to-read modern English", search: "web", url: "https://ebible.org/Scriptures/details.php?id=engfbv", credit: { text: "© 2018 Dr. Jonathan Gallagher", ...CC_BY_SA } },
+  { id: "eng_bbe", label: "BBE", name: "Bible in Basic English", group: "Modern English", lang: "en", note: "Simple English, 1,000-word vocabulary · Public domain", search: "web", url: "https://ebible.org/Scriptures/details.php?id=engBBE" },
+  { id: "eng_lsv", label: "LSV", name: "Literal Standard Version", group: "Modern English", lang: "en", note: "Word-for-word modern English", search: "web", url: "https://ebible.org/Scriptures/details.php?id=englsv", credit: { text: "© 2020 Covenant Press", ...CC_BY_SA } },
+  { id: "eng_kjv", label: "KJV", name: "King James Version", group: "Classic English", lang: "en", note: "1611 English · Public domain", search: "kjv", url: "https://ebible.org/Scriptures/details.php?id=eng-kjv2006" },
+  { id: "eng_asv", label: "ASV", name: "American Standard Version (1901)", group: "Classic English", lang: "en", note: "Public domain", search: "asv", url: "https://ebible.org/Scriptures/details.php?id=eng-asv" },
+  { id: "eng_gnv", label: "GNV", name: "Geneva Bible (1599)", group: "Classic English", lang: "en", note: "Original spelling · Public domain", search: "geneva", url: "https://ebible.org/Scriptures/details.php?id=enggnv" },
+  { id: "eng_ylt", label: "YLT", name: "Young's Literal Translation", group: "Classic English", lang: "en", note: "1898, very literal · Public domain", search: "web", url: "https://ebible.org/Scriptures/details.php?id=engylt" },
+  { id: "eng_dby", label: "DBY", name: "Darby Translation", group: "Classic English", lang: "en", note: "1890 · Public domain", search: "web", url: "https://ebible.org/Scriptures/details.php?id=engDBY" },
+  { id: "yor_bib", label: "Yorùbá", name: "Bíbélì Mímọ́ ní Èdè Yorùbá Òde-Òní", english: "Yoruba Contemporary Bible", group: "Nigerian languages", lang: "yo", note: "Yorùbá Contemporary Bible", search: null, url: "https://ebible.org/Scriptures/details.php?id=yor", credit: { text: "© 2009, 2017 Biblica, Inc.", ...CC_BY_SA } },
+  { id: "ibo_bib", label: "Igbo", name: "Baịbụlụ Nsọ nʼIgbo Ndị Ugbu a", english: "Igbo Contemporary Bible", group: "Nigerian languages", lang: "ig", note: "Igbo Contemporary Bible", search: null, url: "https://ebible.org/Scriptures/details.php?id=ibo", credit: { text: "© 2020 Biblica, Inc.", ...CC_BY_SA } },
+  { id: "hau_bib", label: "Hausa", name: "Littafi Mai Tsarki, Sabon Rai Don Kowa", english: "Hausa Contemporary Bible", group: "Nigerian languages", lang: "ha", note: "Hausa Contemporary Bible", search: "ha_con", url: "https://ebible.org/Scriptures/details.php?id=hausa", credit: { text: "© 2009, 2020 Biblica, Inc.", ...CC_BY_SA } },
 ];
 export const DEFAULT_TRANSLATION = "BSB";
 export const translationById = (id) => TRANSLATIONS.find((t) => t.id === id) ?? TRANSLATIONS[0];
@@ -173,7 +188,7 @@ export async function searchBible(query, { translation = "web", limit = 60, sign
     for (const [ch, verses] of Object.entries(byChapter)) {
       for (const [v, obj] of Object.entries(verses)) {
         const book = BOOKS[(obj.book ?? r.book_id) - 1]?.id;
-        if (book) out.push({ book, chapter: Number(ch), verse: Number(v), text: obj.text });
+        if (book) out.push({ book, chapter: Number(ch), verse: Number(v), text: String(obj.text ?? "").replace(/¶\s*/g, "").trim() });
         if (out.length >= limit) return { results: out, total: json.paging?.total ?? out.length, capped };
       }
     }

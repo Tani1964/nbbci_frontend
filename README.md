@@ -28,7 +28,7 @@ npx supabase test db   # database security tests (needs `npx supabase start`)
 
 `/` · `/about-us` · `/ministries` · `/events` · `/media` · `/live` · `/visit` · `/give` · `/prayer` · `/link`
 
-Bible: `/bible` (today) · `/bible/read/:book/:chapter` (reader; `?v=16` jumps to a verse, `?t=KJV` overrides the translation) · `/bible/search?q=` · `/bible/plans` · `/bible/plans/:id` · `/bible/saved`
+Bible: `/bible` (today) · `/bible/read/:book/:chapter` (reader; `?v=16` jumps to a verse, `?t=eng_kjv` or `?t=yor_bib` overrides the translation) · `/bible/search?q=` · `/bible/plans` · `/bible/plans/:id` · `/bible/saved`
 
 Redirects: `/home` shows the homepage; `/resources` (old giving page) goes to `/give`; `/about` goes to `/about-us`; `/contact` goes to `/visit#contact`.
 
@@ -59,7 +59,7 @@ The site dresses itself for church seasons automatically, every year (`src/data/
 
 ## Digital ministry features
 
-- **Bible:** reader, search, side-by-side comparison, highlights, notes, bookmarks, collections, history, reading plans, verse of the day. Text comes from the [AO Lab Free Use Bible API](https://bible.helloao.org/) and search from [Bible SuperSearch](https://api.biblesupersearch.com/), both open and key-free. Only public-domain translations are offered (BSB, WEB, KJV, ASV).
+- **Bible:** reader, search, side-by-side comparison, highlights, notes, bookmarks, collections, history, reading plans, verse of the day. Text comes from the [AO Lab Free Use Bible API](https://bible.helloao.org/) and search from [Bible SuperSearch](https://api.biblesupersearch.com/), both open and key-free. Only openly licensed translations are offered: 11 English (BSB, WEB, MSB, FBV, BBE, LSV, KJV, ASV, Geneva 1599, YLT, Darby) plus Yorùbá, Igbo and Hausa (Biblica open Bibles, CC BY-SA 4.0, credited in the reader). The list lives in `src/lib/bible.js`.
 - **Personal data stays on the device:** study data lives in the visitor's browser (localStorage), with backup and restore. Nothing is sent to the church.
 - **Live:** `/live` uses Lagos-time service logic (`src/lib/schedule.js`), the YouTube live embed during services, a countdown otherwise, and calendar reminders.
 - **Offline and installable:** `public/sw.js` and `public/manifest.webmanifest`. The build writes `dist/precache.json` (see `vite.config.js`) so every page works offline after the first visit.
