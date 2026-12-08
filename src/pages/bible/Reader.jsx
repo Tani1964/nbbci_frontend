@@ -4,11 +4,12 @@ import {
   PiCaretLeft, PiCaretRight, PiCaretDown, PiTextAa, PiArrowsOutSimple, PiArrowsInSimple, PiBookmarkSimple, PiBookmarkSimpleFill,
   PiNotePencil, PiCopy, PiShareNetwork, PiFolderSimplePlus, PiX, PiEraser, PiArrowClockwise, PiArrowUpRight,
 } from "react-icons/pi";
-import { EXTERNAL_VERSIONS, TRANSLATIONS, TRANSLATION_GROUPS, adjacentChapter, externalPassageUrl, bookById, fetchChapter, formatReference, translationById, verseText } from "../../lib/bible";
+import { DEFAULT_TRANSLATION, EXTERNAL_VERSIONS, LIBRARY_GROUP, TRANSLATIONS, fromCatalog, registerTranslations, TRANSLATION_GROUPS, adjacentChapter, externalPassageUrl, bookById, fetchChapter, formatReference, translationById, verseText } from "../../lib/bible";
 import { HIGHLIGHTS, study, useStudy, verseKey } from "../../lib/study";
 import { usePageMeta } from "../../lib/hooks";
 import BookPicker from "../../components/bible/BookPicker";
 import BibleSearchBox from "../../components/bible/BibleSearchBox";
+import TranslationLibrary from "../../components/bible/TranslationLibrary";
 import { BibleNav, shareOrCopy, toast, useChapter } from "../../components/bible/common";
 
 const THEMES = [
@@ -135,6 +136,35 @@ function Modal({ open, onClose, title, children }) {
   );
 }
 
+/* ------------------------------ translation menu ------------------------------ */
+const LIBRARY = "__library";
+/** Curated groups, the reader's own library picks, then a door to all ~1,500. */
+function TranslationOptions({ exclude, current }) {
+  const { settings } = useStudy();
+  const mine = (settings.libraryTranslations ?? []).filter((t) => t.id !== exclude);
+  // A shared ?t= link to a translation not in either list still needs an option to show as selected.
+  const orphan = current && current !== exclude && !TRANSLATIONS.some((t) => t.id === current) && !mine.some((t) => t.id === current) ? translationById(current) : null;
+  const text = (t) => (t.english ? `${t.label} (${t.english})` : `${t.label} · ${t.name}`);
+  return (
+    <>
+      {TRANSLATION_GROUPS.map((g) => (
+        <optgroup key={g} label={g}>
+          {TRANSLATIONS.filter((t) => t.group === g && t.id !== exclude).map((t) => <option key={t.id} value={t.id}>{text(t)}</option>)}
+        </optgroup>
+      ))}
+      {(mine.length > 0 || orphan) && (
+        <optgroup label={LIBRARY_GROUP}>
+          {orphan && <option value={orphan.id}>{orphan.label}</option>}
+          {mine.map((t) => <option key={t.id} value={t.id}>{`${t.language ?? ""}${t.language ? " · " : ""}${t.english || t.name}`}</option>)}
+        </optgroup>
+      )}
+      <optgroup label="More">
+        <option value={LIBRARY}>All translations (1,500+ in 1,100+ languages)…</option>
+      </optgroup>
+    </>
+  );
+}
+
 /* --------------------------------- page --------------------------------- */
 export default function Reader() {
   const { book = "JHN", chapter: chParam = "1" } = useParams();
@@ -143,7 +173,9 @@ export default function Reader() {
   const navigate = useNavigate();
   const st = useStudy();
   const { settings } = st;
-  const translation = TRANSLATIONS.some((t) => t.id === params.get("t")) ? params.get("t") : settings.translation;
+  // ?t= accepts any catalog id so shared links to library translations work.
+  const tParam = params.get("t");
+  const translation = tParam && /^[A-Za-z0-9_-]{2,40}$/.test(tParam) ? tParam : settings.translation;
   const compareWith = settings.compareWith && settings.compareWith !== translation ? settings.compareWith : null;
   const b = bookById(book);
 
@@ -152,6 +184,8 @@ export default function Reader() {
 
   const [selected, setSelected] = useState(() => new Set());
   const [picker, setPicker] = useState(false);
+  const [libraryFor, setLibraryFor] = useState(null); // "read" | "compare" | null
+  const [moreVersions, setMoreVersions] = useState(false);
   const [panel, setPanel] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [collOpen, setCollOpen] = useState(false);
@@ -175,6 +209,17 @@ export default function Reader() {
   }, [panel]);
 
   const tr = translationById(translation);
+  // A shared link to a library translation this browser hasn't used: look up its name and licence.
+  const [, setNamed] = useState(0);
+  useEffect(() => {
+    if (!tr.library || tr.language) return;
+    let alive = true;
+    import("../../data/bibleCatalog.json").then((m) => {
+      const c = m.default.find((x) => x.id === translation);
+      if (c && alive) { registerTranslations([fromCatalog(c)]); setNamed((n) => n + 1); }
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [translation, tr.library, tr.language]);
   const label = b ? formatReference({ book, chapter }) : "Not found";
   usePageMeta({ title: `${label} (${translationById(translation).label}) · Bible`, description: `Read ${label} in the ${translationById(translation).name} on the New Birth Baptist Church website.`, path: `/bible/read/${book}/${chapter}` });
 
@@ -203,6 +248,10 @@ export default function Reader() {
   }, [focus]);
 
   const go = (ref) => { if (ref) navigate(`/bible/read/${ref.book}/${ref.chapter}${params.get("t") ? `?t=${params.get("t")}` : ""}`); };
+  const chooseTranslation = (id) => {
+    study.setSetting("translation", id);
+    if (params.get("t")) { params.delete("t"); setParams(params, { replace: true }); }
+  };
   const prev = adjacentChapter(book, chapter, -1);
   const next = adjacentChapter(book, chapter, 1);
 
@@ -263,13 +312,9 @@ export default function Reader() {
             <span aria-hidden lang={tr.lang}>{tr.label}</span>
             <PiCaretDown aria-hidden className="h-3.5 w-3.5 text-ink-2" />
             <label className="sr-only" htmlFor="tr-select">Translation</label>
-            <select id="tr-select" value={translation} onChange={(e) => { study.setSetting("translation", e.target.value); if (params.get("t")) { params.delete("t"); setParams(params, { replace: true }); } }}
+            <select id="tr-select" value={translation} onChange={(e) => { if (e.target.value === LIBRARY) { setLibraryFor("read"); return; } chooseTranslation(e.target.value); }}
               className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0">
-              {TRANSLATION_GROUPS.map((g) => (
-                <optgroup key={g} label={g}>
-                  {TRANSLATIONS.filter((t) => t.group === g).map((t) => <option key={t.id} value={t.id}>{t.english ? `${t.label} (${t.english})` : `${t.label} · ${t.name}`}</option>)}
-                </optgroup>
-              ))}
+              <TranslationOptions exclude={null} current={translation} />
             </select>
           </div>
           <div className="ml-auto hidden min-w-0 flex-1 sm:block sm:max-w-xs">
@@ -304,13 +349,9 @@ export default function Reader() {
             </div>
             <div>
               <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-ink-2" htmlFor="compare">Compare with</label>
-              <select id="compare" value={settings.compareWith ?? ""} onChange={(e) => study.setSetting("compareWith", e.target.value || null)} className="field !min-h-[40px] !py-2 text-sm">
+              <select id="compare" value={settings.compareWith ?? ""} onChange={(e) => { if (e.target.value === LIBRARY) { setLibraryFor("compare"); return; } study.setSetting("compareWith", e.target.value || null); }} className="field !min-h-[40px] !py-2 text-sm">
                 <option value="">Off</option>
-                {TRANSLATION_GROUPS.map((g) => (
-                  <optgroup key={g} label={g}>
-                    {TRANSLATIONS.filter((t) => t.group === g && t.id !== translation).map((t) => <option key={t.id} value={t.id}>{t.english ? `${t.label} (${t.english})` : t.name}</option>)}
-                  </optgroup>
-                ))}
+                <TranslationOptions exclude={translation} current={settings.compareWith} />
               </select>
             </div>
             <div className="flex flex-col justify-end gap-2 text-sm">
@@ -338,8 +379,24 @@ export default function Reader() {
 
         {primary.status === "error" && (
           <div role="alert" className="mx-auto max-w-[38rem] border-l-2 border-plum bg-paper-2 p-6">
-            <p className="font-display text-display-s">{primary.error.message}</p>
-            <button type="button" onClick={primary.retry} className="btn-outline mt-5"><PiArrowClockwise aria-hidden className="h-4 w-4" /> Try again</button>
+            {primary.error.kind === "notfound" ? (
+              <>
+                <p className="font-display text-display-s">{label} isn&rsquo;t in this translation.</p>
+                <p className="mt-2 text-ink-2">
+                  {tr.books === 27 ? "It has the New Testament only." : tr.books === 39 ? "It has the Old Testament only." : tr.books && tr.books < 66 ? `It has ${tr.books} of the 66 books.` : "Some translations don't include every book."}
+                </p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {tr.books === 27 && <button type="button" onClick={() => go({ book: "MAT", chapter: 1 })} className="btn-outline">Go to Matthew 1</button>}
+                  <button type="button" onClick={() => chooseTranslation(DEFAULT_TRANSLATION)} className="btn-outline">Read it in the BSB</button>
+                  <button type="button" onClick={() => setLibraryFor("read")} className="btn-outline">Choose another translation</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="font-display text-display-s">{primary.error.message}</p>
+                <button type="button" onClick={primary.retry} className="btn-outline mt-5"><PiArrowClockwise aria-hidden className="h-4 w-4" /> Try again</button>
+              </>
+            )}
           </div>
         )}
 
@@ -350,7 +407,7 @@ export default function Reader() {
         )}
 
         {primary.data && !compareWith && (
-          <div className="reader-text mx-auto max-w-[38rem]" lang={tr.lang}>
+          <div className="reader-text mx-auto max-w-[38rem]" lang={tr.lang} dir={tr.dir}>
             {paragraphs.map((p, i) =>
               p.type === "heading" ? <h2 key={i} className="reader-heading">{p.text}</h2>
               : p.type === "subtitle" ? <p key={i} className="font-sans text-[0.8em] italic text-ink-2">{p.text}</p>
@@ -378,12 +435,12 @@ export default function Reader() {
             </div>
             {primary.data.blocks.filter((x) => x.type === "verse").map((v) => (
               <div key={v.n} className="grid grid-cols-2 gap-6 border-b border-line/[0.07] py-3 md:gap-10">
-                <div lang={tr.lang}>
+                <div lang={tr.lang} dir={tr.dir}>
                   <Verse block={v} selected={selected.has(v.n)} onToggle={toggle} flash={flash === v.n}
                     highlight={st.highlights[verseKey(book, chapter, v.n)]} hasNote={!!st.notes[verseKey(book, chapter, v.n)]}
                     bookmarked={st.bookmarks.some((x) => x.key === verseKey(book, chapter, v.n))} redLetter={settings.redLetter} footnotes={false} />
                 </div>
-                <div className="text-[0.92em] text-ink-2" lang={translationById(compareWith).lang}>
+                <div className="text-[0.92em] text-ink-2" lang={translationById(compareWith).lang} dir={translationById(compareWith).dir}>
                   {secondaryVerses.get(v.n) ? <><sup className="mr-1 font-sans text-[0.62em] font-semibold">{v.n}</sup>{verseText(secondaryVerses.get(v.n))}</> : null}
                 </div>
               </div>
@@ -413,7 +470,7 @@ export default function Reader() {
           <div className={`mx-auto mt-10 border hairline p-5 ${compareWith ? "" : "max-w-[38rem]"}`}>
             <p className="text-sm font-semibold">Read {label} in another version</p>
             <ul className="mt-3 flex flex-wrap gap-2">
-              {EXTERNAL_VERSIONS.map((v) => (
+              {(moreVersions ? EXTERNAL_VERSIONS : EXTERNAL_VERSIONS.slice(0, 4)).map((v) => (
                 <li key={v.code}>
                   <a href={externalPassageUrl(v.code, label)} target="_blank" rel="noopener noreferrer" title={v.name}
                     className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-ink/15 px-4 text-sm font-semibold hover:border-plum hover:text-plum">
@@ -421,15 +478,21 @@ export default function Reader() {
                   </a>
                 </li>
               ))}
+              <li>
+                <button type="button" onClick={() => setMoreVersions((m) => !m)} aria-expanded={moreVersions}
+                  className="inline-flex min-h-[40px] items-center rounded-full px-3 text-sm font-semibold text-plum underline-offset-4 hover:underline">
+                  {moreVersions ? "Fewer" : `${EXTERNAL_VERSIONS.length - 4} more`}
+                </button>
+              </li>
             </ul>
-            <p className="mt-3 text-xs text-ink-2">These versions are copyrighted, so they open on BibleGateway.</p>
+            <p className="mt-3 text-xs text-ink-2">These versions are copyrighted, so they open on BibleGateway. For 1,500 openly licensed translations you can read here, choose <button type="button" onClick={() => setLibraryFor("read")} className="font-semibold text-plum underline underline-offset-2">All translations</button>.</p>
           </div>
         )}
 
         {primary.data && (
           <p className="mx-auto mt-10 max-w-[38rem] text-xs text-ink-2">
             <a className="underline" href={tr.url} target="_blank" rel="noopener noreferrer" lang={tr.lang}>{tr.name}<span className="sr-only"> (opens in a new tab)</span></a>
-            {tr.english ? ` (${tr.english})` : ""}: {tr.credit ? <>{tr.credit.text}, licensed under <a className="underline" href={tr.credit.href} target="_blank" rel="noopener noreferrer">{tr.credit.label}<span className="sr-only"> (opens in a new tab)</span></a></> : tr.note}. Text from the{" "}
+            {tr.english ? ` (${tr.english})` : ""}: {tr.credit ? <>{tr.credit.text}, licensed under <a className="underline" href={tr.credit.href} target="_blank" rel="noopener noreferrer">{tr.credit.label}<span className="sr-only"> (opens in a new tab)</span></a></> : tr.library ? <>{tr.note}. <a className="underline" href={tr.url} target="_blank" rel="noopener noreferrer">Licence and source<span className="sr-only"> (opens in a new tab)</span></a></> : tr.note}. Text from the{" "}
             <a className="underline" href="https://bible.helloao.org/" target="_blank" rel="noopener noreferrer">Free Use Bible API<span className="sr-only"> (opens in a new tab)</span></a>.
           </p>
         )}
@@ -461,6 +524,13 @@ export default function Reader() {
         </div>
       )}
 
+      <TranslationLibrary open={!!libraryFor} onClose={() => setLibraryFor(null)} current={libraryFor === "compare" ? settings.compareWith : translation}
+        title={libraryFor === "compare" ? "Compare with any translation" : "All translations"}
+        onPick={(t) => {
+          if (t.library) study.rememberTranslation(t);
+          if (libraryFor === "compare") study.setSetting("compareWith", t.id); else chooseTranslation(t.id);
+          setLibraryFor(null);
+        }} />
       <BookPicker open={picker} onClose={() => setPicker(false)} current={{ book, chapter }} onPick={(r) => { setPicker(false); go(r); }} />
 
       <Modal open={noteOpen} onClose={() => setNoteOpen(false)} title={`Note on ${selRef}`}>
