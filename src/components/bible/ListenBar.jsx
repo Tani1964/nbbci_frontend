@@ -181,6 +181,14 @@ export default function ListenBar({ data, tr, label, onNext, onClose, onSpeaking
   const progress = mode === "recording" ? (time.dur ? time.now / time.dur : 0) : verses.length ? verseIdx / verses.length : 0;
   const noVoice = mode === "voice" && (!speechOK || !voice);
   const btn = "grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/5 disabled:opacity-40";
+  // ±15 s sit beside play on wider screens and beside the seek bar on phones, leaving the
+  // top row room for the narrator and time.
+  const skip = (by, where) => (
+    <button type="button" disabled={!time.dur} className={`${btn} ${where}`} aria-label={by < 0 ? "Back 15 seconds" : "Forward 15 seconds"}
+      onClick={() => { const a = audio.current; a.currentTime = Math.min(time.dur, Math.max(0, a.currentTime + by)); }}>
+      {by < 0 ? <PiArrowCounterClockwise aria-hidden className="h-5 w-5" /> : <PiArrowClockwise aria-hidden className="h-5 w-5" />}
+    </button>
+  );
 
   return (
     <div ref={bar} role="region" aria-label="Audio Bible player" className="listen-bar fixed inset-x-0 bottom-0 z-40 border-t hairline bg-[var(--reader-bg)] shadow-[0_-12px_32px_-16px_rgb(0_0_0/0.4)]">
@@ -197,20 +205,20 @@ export default function ListenBar({ data, tr, label, onNext, onClose, onSpeaking
 
       <div className="container-site flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
         <div className="flex items-center gap-1">
-          {mode === "recording" && <button type="button" onClick={() => { audio.current.currentTime = Math.max(0, audio.current.currentTime - 15); }} disabled={!time.dur} className={btn} aria-label="Back 15 seconds"><PiArrowCounterClockwise aria-hidden className="h-5 w-5" /></button>}
+          {mode === "recording" && skip(-15, "max-sm:hidden")}
           <button type="button" onClick={playing ? pause : play} disabled={!data || noVoice}
             className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-plum text-plum-ink disabled:opacity-40" aria-label={playing ? `Pause ${label}` : `Listen to ${label}`}>
             {loading && playing ? <PiSpinnerGap aria-hidden className="h-6 w-6 animate-spin" /> : playing ? <PiPauseFill aria-hidden className="h-6 w-6" /> : <PiPlayFill aria-hidden className="h-6 w-6 translate-x-px" />}
           </button>
-          {mode === "recording" && <button type="button" onClick={() => { audio.current.currentTime = Math.min(time.dur, audio.current.currentTime + 15); }} disabled={!time.dur} className={btn} aria-label="Forward 15 seconds"><PiArrowClockwise aria-hidden className="h-5 w-5" /></button>}
+          {mode === "recording" && skip(15, "max-sm:hidden")}
           {onNext && <button type="button" onClick={() => { resumeOnLoad.current = playingRef.current; onNext(); }} className={btn} aria-label="Next chapter"><PiSkipForwardFill aria-hidden className="h-5 w-5" /></button>}
         </div>
 
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{label}</p>
-          <p className="truncate text-sm text-ink-2" aria-live="polite">
+          <p className="text-sm leading-snug text-ink-2" aria-live="polite">
             {noVoice ? `This device has no ${languageName(tr) ?? "matching"} voice.`
-              : mode === "recording" ? <>Read by {narratorName(narrator.id)}{time.dur ? ` · ${fmt(time.now)} / ${fmt(time.dur)}` : " · about 5 MB to stream"}</>
+              : mode === "recording" ? <>Read by {narratorName(narrator.id)}{time.dur ? ` · ${fmt(time.now)} / ${fmt(time.dur)}` : " · about 5 MB"}</>
               : <>Device voice{playing ? ` · verse ${verses[verseIdx]?.n ?? ""} of ${verses.length}` : ""}</>}
           </p>
         </div>
@@ -219,9 +227,13 @@ export default function ListenBar({ data, tr, label, onNext, onClose, onSpeaking
 
         <div className="flex w-full flex-wrap items-center gap-2 text-sm sm:w-auto">
           {mode === "recording" && (
+            <div className="flex w-full items-center gap-1 sm:contents">
+            {skip(-15, "sm:hidden")}
             <input type="range" min={0} max={time.dur || 0} step={1} value={time.now} disabled={!time.dur} aria-label="Position"
               aria-valuetext={`${fmt(time.now)} of ${fmt(time.dur)}`} onChange={(e) => { audio.current.currentTime = Number(e.target.value); }}
               className="h-2 min-w-[8rem] flex-1 accent-[rgb(var(--plum))] sm:w-56 sm:flex-none" />
+            {skip(15, "sm:hidden")}
+            </div>
           )}
           <label className="sr-only" htmlFor="listen-src">Voice</label>
           <select id="listen-src" value={mode === "recording" ? `rec:${narrator.id}` : "voice"} className="min-h-[36px] rounded-full border border-ink/15 bg-transparent px-3 font-semibold"
@@ -230,8 +242,15 @@ export default function ListenBar({ data, tr, label, onNext, onClose, onSpeaking
               if (v === "voice") switchSource("voice");
               else { study.setSetting("narrator", v.slice(4)); switchSource("recording"); }
             }}>
-            {recordings.map((r) => <option key={r.id} value={`rec:${r.id}`}>{narratorName(r.id)} (recording)</option>)}
-            <option value="voice">Device voice{recordings.length ? " (highlights verses)" : ""}</option>
+            {/* short option text keeps the closed select narrow; the groups explain the choice */}
+            {recordings.length > 0 && (
+              <optgroup label="Recordings">
+                {recordings.map((r) => <option key={r.id} value={`rec:${r.id}`}>{narratorName(r.id)}</option>)}
+              </optgroup>
+            )}
+            <optgroup label="Read by your device">
+              <option value="voice">Device voice</option>
+            </optgroup>
           </select>
           <label className="sr-only" htmlFor="listen-rate">Speed</label>
           <select id="listen-rate" value={rate} onChange={(e) => study.setSetting("listenRate", Number(e.target.value))} className="min-h-[36px] rounded-full border border-ink/15 bg-transparent px-3 font-semibold">
