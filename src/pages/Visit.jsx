@@ -2,6 +2,8 @@ import { church } from "../data/church";
 import { usePageMeta, useReveal } from "../lib/hooks";
 import { ButtonLink, PageHeader, Picture, SectionHeading } from "../components/ui";
 import { downloadSundayIcs } from "../lib/schedule";
+import { supabaseConfigured } from "../lib/supabase";
+import RegistrationForm from "../components/community/RegistrationForm";
 import { PiCalendarPlus } from "react-icons/pi";
 import { FindUs, SundayTimeline, WeeklyRhythm } from "../components/sections";
 import { ContactForm } from "../components/forms";
@@ -75,6 +77,17 @@ export default function Visit() {
           <div className="lg:col-span-8"><WeeklyRhythm /></div>
         </div>
       </section>
+
+      {supabaseConfigured && (
+        <section aria-labelledby="coming-title" className="border-t hairline py-section">
+          <div className="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-5">
+              <SectionHeading eyebrow="Optional" title={<span id="coming-title">Let us know you&rsquo;re coming.</span>} lede="You don't need to tell us. But if you do, someone will look out for you and help you find your way on the day." />
+            </div>
+            <div className="lg:col-span-7" data-reveal><RegistrationForm kind="first_visit" /></div>
+          </div>
+        </section>
+      )}
 
       <section id="contact" aria-labelledby="contact-title" className="bg-paper-2 py-section">
         <div className="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">

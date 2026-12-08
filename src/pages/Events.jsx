@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { PiFacebookLogo, PiCalendarPlus, PiListBullets, PiCalendarBlank } from "react-icons/pi";
 import { eventIcs } from "../lib/ics";
 import { downloadIcs } from "../lib/schedule";
+import { supabaseConfigured } from "../lib/supabase";
+import RegistrationForm from "../components/community/RegistrationForm";
 import { church, programme } from "../data/church";
 import { usePageMeta, useReveal } from "../lib/hooks";
 import { ButtonLink, PageHeader, SectionHeading } from "../components/ui";
@@ -75,6 +77,7 @@ function MonthGrid({ items }) {
 }
 
 function EventRow({ item, muted }) {
+  const [rsvp, setRsvp] = useState(false);
   return (
     <li className={`flex gap-5 border-b hairline py-7 sm:gap-10 ${muted ? "opacity-75" : ""}`} data-reveal={muted ? undefined : true}>
       <DateBlock start={item.start} end={item.end} />
@@ -99,9 +102,20 @@ function EventRow({ item, muted }) {
                 className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-plum underline decoration-plum/30 underline-offset-4 hover:decoration-plum">
                 <PiCalendarPlus aria-hidden className="h-4 w-4" /> Add to calendar<span className="sr-only">: {item.title}</span>
               </button>
+              {supabaseConfigured && item.rsvp && (
+                <button type="button" onClick={() => setRsvp((v) => !v)} aria-expanded={rsvp} className="ml-5 inline-flex min-h-[40px] items-center text-sm font-semibold text-plum underline decoration-plum/30 underline-offset-4 hover:decoration-plum">
+                  Let us know you&rsquo;re coming<span className="sr-only">: {item.title}</span>
+                </button>
+              )}
             </dd>
           )}
         </dl>
+        {rsvp && (
+          <div className="mt-6 border-l-2 border-plum pl-5 md:col-span-12">
+            <p className="mb-4 text-sm text-ink-2">Optional, but it helps us prepare. You don&rsquo;t need a ticket.</p>
+            <RegistrationForm kind="event" event={item} />
+          </div>
+        )}
       </div>
     </li>
   );

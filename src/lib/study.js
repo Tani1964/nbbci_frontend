@@ -107,4 +107,8 @@ export const study = {
     commit({ ...structuredClone(EMPTY), ...json.data, settings: { ...EMPTY.settings, ...(json.data.settings ?? {}) } });
   },
   clearAll() { commit(structuredClone(EMPTY)); },
+  /** Replace everything (used by account sync after merging). */
+  replace(data) { commit({ ...structuredClone(EMPTY), ...data, settings: { ...EMPTY.settings, ...(data?.settings ?? {}) } }); },
+  /** Listen for any change (returns an unsubscribe function). */
+  subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 };

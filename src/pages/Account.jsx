@@ -1,0 +1,123 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { PiCheckCircle, PiEnvelopeSimple, PiCloudCheck, PiWarningCircle, PiArrowsClockwise } from "react-icons/pi";
+import { useAuth } from "../lib/auth";
+import { friendlyError, supabaseConfigured } from "../lib/supabase";
+import { usePageMeta } from "../lib/hooks";
+import { PageHeader } from "../components/ui";
+import { toast } from "../components/Toast";
+
+function SignIn() {
+  const { signIn } = useAuth();
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState({ status: "idle", error: null });
+  const submit = async (e) => {
+    e.preventDefault();
+    setState({ status: "sending", error: null });
+    const error = await signIn(email.trim());
+    setState(error ? { status: "idle", error: friendlyError(error) } : { status: "sent", error: null });
+  };
+  if (state.status === "sent") {
+    return (
+      <div role="status" className="flex gap-4 border-l-2 border-plum bg-paper-2 p-6">
+        <PiEnvelopeSimple aria-hidden className="mt-1 h-6 w-6 shrink-0 text-plum" />
+        <div>
+          <p className="font-display text-display-s">Check your email.</p>
+          <p className="mt-1 text-ink-2">We sent a sign-in link to <strong className="text-ink">{email}</strong>. Open it on this device to finish signing in. It expires in an hour.</p>
+          <button type="button" onClick={() => setState({ status: "idle", error: null })} className="mt-4 text-sm font-semibold underline underline-offset-4">Use a different email</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={submit} className="max-w-md">
+      <label htmlFor="acc-email" className="field-label">Email address</label>
+      <input id="acc-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
+      <p className="mt-2 text-sm text-ink-2">No password. We&rsquo;ll email you a link that signs you in.</p>
+      {state.error && <p role="alert" className="mt-3 text-sm font-semibold text-[#b42318] dark:text-[#ff9b8f]">{state.error}</p>}
+      <button type="submit" disabled={state.status === "sending"} className="btn-primary mt-6">{state.status === "sending" ? "Sending…" : "Email me a sign-in link"}</button>
+    </form>
+  );
+}
+
+function SyncBadge() {
+  const { sync } = useAuth();
+  if (sync.status === "syncing") return <span className="inline-flex items-center gap-2 text-sm text-ink-2"><PiArrowsClockwise aria-hidden className="h-4 w-4 animate-spin" /> Syncing your Bible study…</span>;
+  if (sync.status === "error") return <span className="inline-flex items-center gap-2 text-sm text-[#b42318] dark:text-[#ff9b8f]"><PiWarningCircle aria-hidden className="h-4 w-4" /> Couldn&rsquo;t sync. Your notes are still safe on this device.</span>;
+  if (sync.status === "synced") return <span className="inline-flex items-center gap-2 text-sm text-ink-2"><PiCloudCheck aria-hidden className="h-4 w-4 text-plum" /> Bible study synced {sync.at?.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>;
+  return null;
+}
+
+function Signedin() {
+  const { user, profile, isStaff, signOut, client, refreshProfile } = useAuth();
+  const [name, setName] = useState(profile?.display_name ?? "");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setName(profile?.display_name ?? ""), [profile?.display_name]);
+  const saveName = async (e) => {
+    e.preventDefault();
+    const { error } = await client().from("profiles").update({ display_name: name.trim() || null }).eq("id", user.id);
+    if (error) toast(friendlyError(error)); else { toast("Name saved"); refreshProfile(); }
+  };
+  const deleteAccount = async () => {
+    setBusy(true);
+    const { error } = await client().rpc("delete_my_account");
+    if (error) { toast(friendlyError(error)); setBusy(false); return; }
+    await signOut();
+    toast("Your account and its data have been deleted");
+  };
+  return (
+    <div className="grid gap-14 lg:grid-cols-12">
+      <div className="space-y-10 lg:col-span-7">
+        <div>
+          <p className="flex items-center gap-2 font-semibold"><PiCheckCircle aria-hidden className="h-5 w-5 text-plum" /> Signed in as {user.email}</p>
+          <div className="mt-2"><SyncBadge /></div>
+          <p className="mt-4 max-w-prose text-ink-2">Your highlights, notes, bookmarks, collections and reading plans now follow you to any device where you sign in. <Link to="/bible/saved" className="font-semibold text-plum underline underline-offset-4">See My Bible</Link>.</p>
+        </div>
+        <form onSubmit={saveName} className="max-w-md">
+          <label htmlFor="acc-name" className="field-label">Your name (optional)</label>
+          <div className="flex gap-2">
+            <input id="acc-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className="field" autoComplete="name" />
+            <button className="btn-outline shrink-0">Save</button>
+          </div>
+        </form>
+        {isStaff && (
+          <div className="border-l-2 border-plum pl-5">
+            <p className="font-semibold">You have {profile.role} access.</p>
+            <Link to="/staff" className="link-arrow mt-2">Open the staff area</Link>
+          </div>
+        )}
+        <button type="button" onClick={signOut} className="btn-outline">Sign out</button>
+      </div>
+      <div className="lg:col-span-5">
+        <div className="border hairline p-6">
+          <h2 className="font-display text-display-s">Delete my account</h2>
+          <p className="mt-2 text-sm text-ink-2">This permanently deletes your account, your synced Bible study, and any prayer requests or registrations you made while signed in. Notes saved on this device stay on this device.</p>
+          <label htmlFor="acc-del" className="field-label mt-5">Type DELETE to confirm</label>
+          <input id="acc-del" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="field" autoComplete="off" />
+          <button type="button" disabled={confirm !== "DELETE" || busy} onClick={deleteAccount} className="btn mt-4 bg-[#b42318] text-white hover:bg-[#8f1c13] disabled:opacity-40">{busy ? "Deleting…" : "Delete my account"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Account() {
+  usePageMeta({ title: "Your account", description: "Sign in to sync your Bible highlights, notes and reading plans across devices.", path: "/account" });
+  const { ready, loading, user, start } = useAuth();
+  useEffect(() => { start(); }, [start]);
+  return (
+    <>
+      <PageHeader eyebrow="Account" title={user ? <>Welcome <em>back</em>.</> : <>Keep your study <em>with you</em>.</>}
+        lede={user ? "Manage your sign-in and synced Bible study." : "Everything on this site works without an account. Sign in only if you'd like your Bible highlights, notes and plans on all your devices."} />
+      <section className="container-site pb-section">
+        {!supabaseConfigured ? (
+          <p className="max-w-prose border-l-2 border-plum bg-paper-2 p-6 text-ink-2">Member accounts aren&rsquo;t switched on yet. Your Bible study is saved on this device, and you can back it up from <Link to="/bible/saved" className="font-semibold text-plum underline">My Bible</Link>.</p>
+        ) : !ready || loading ? (
+          <p className="text-ink-2" aria-busy="true">Loading…</p>
+        ) : user ? <Signedin /> : <SignIn />}
+        <p className="mt-16 max-w-prose text-xs text-ink-2">We store your email address and, if you sign in, your Bible study, only to provide this service. Prayer requests and registrations are deleted automatically after 90 and 180 days. You can delete your account at any time.</p>
+      </section>
+    </>
+  );
+}
