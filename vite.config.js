@@ -10,7 +10,8 @@ function precacheManifest() {
     name: "precache-manifest",
     apply: "build",
     generateBundle(_, bundle) {
-      const files = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f)).map((f) => `/${f}`);
+      // The translation catalog is large and rarely needed, so it is fetched on demand, not precached.
+      const files = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f) && !/bibleCatalog/.test(f)).map((f) => `/${f}`);
       this.emitFile({ type: "asset", fileName: "precache.json", source: JSON.stringify(files) });
     },
   };

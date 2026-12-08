@@ -35,15 +35,60 @@ export const TRANSLATIONS = [
  * so the reader links to the same passage on BibleGateway, which is licensed to show them.
  */
 export const EXTERNAL_VERSIONS = [
+  // The four most asked for at New Birth come first; the rest sit behind "more".
   { code: "NIV", name: "New International Version" },
   { code: "NKJV", name: "New King James Version" },
   { code: "GNT", name: "Good News Translation (Good News Bible)" },
   { code: "AMP", name: "Amplified Bible" },
+  { code: "ESV", name: "English Standard Version" },
+  { code: "NLT", name: "New Living Translation" },
+  { code: "NASB", name: "New American Standard Bible" },
+  { code: "CSB", name: "Christian Standard Bible" },
+  { code: "MSG", name: "The Message" },
+  { code: "AMPC", name: "Amplified Bible, Classic Edition" },
+  { code: "NRSVUE", name: "New Revised Standard Version Updated Edition" },
+  { code: "RSV", name: "Revised Standard Version" },
+  { code: "CEV", name: "Contemporary English Version" },
+  { code: "ERV", name: "Easy-to-Read Version" },
+  { code: "NIRV", name: "New International Reader's Version" },
+  { code: "NLV", name: "New Life Version" },
+  { code: "NCV", name: "New Century Version" },
+  { code: "ICB", name: "International Children's Bible" },
+  { code: "CEB", name: "Common English Bible" },
+  { code: "GW", name: "GOD'S WORD Translation" },
+  { code: "TLB", name: "The Living Bible" },
+  { code: "PHILLIPS", name: "J.B. Phillips New Testament" },
+  { code: "LSB", name: "Legacy Standard Bible" },
+  { code: "NET", name: "New English Translation (NET Bible)" },
+  { code: "NIVUK", name: "New International Version (UK)" },
 ];
 export const externalPassageUrl = (code, ref) => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(ref)}&version=${code}`;
 
 export const DEFAULT_TRANSLATION = "BSB";
-export const translationById = (id) => TRANSLATIONS.find((t) => t.id === id) ?? TRANSLATIONS[0];
+/* ---------------------- translations from the full library ---------------------- */
+// Readers can pick any of ~1,500 openly licensed translations (src/data/bibleCatalog.json).
+// The ones they've used are kept in their settings and registered here so every page can name them.
+const library = new Map();
+export const LIBRARY_GROUP = "Your other translations";
+
+/** Turn a compact catalog entry into the same shape as TRANSLATIONS. */
+export function fromCatalog(c) {
+  return {
+    id: c.id, label: c.s || c.l, name: c.n, english: c.e, group: LIBRARY_GROUP, lang: c.c, dir: c.d,
+    language: c.l, books: c.b, note: `${c.l} translation`, search: null, url: c.u, library: true,
+  };
+}
+export function registerTranslations(list = []) {
+  for (const t of list) if (t?.id && !TRANSLATIONS.some((x) => x.id === t.id)) library.set(t.id, t);
+}
+export const isKnownTranslation = (id) => TRANSLATIONS.some((t) => t.id === id) || library.has(id);
+
+export const translationById = (id) => {
+  if (!id) return TRANSLATIONS[0];
+  return TRANSLATIONS.find((t) => t.id === id) ?? library.get(id)
+    // A shared link to a translation this browser hasn't used yet: still readable, named by its id.
+    ?? { id, label: id, name: id, group: LIBRARY_GROUP, search: null, url: "https://bible.helloao.org/", library: true };
+};
 
 export const bookById = (id) => BOOKS.find((b) => b.id === id);
 export const bookIndex = (id) => BOOKS.findIndex((b) => b.id === id);

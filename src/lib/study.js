@@ -2,7 +2,7 @@
 // No account, nothing sent to a server. Visitors can export/import a backup file.
 // Keys for verses are translation-independent: "JHN.3.16".
 import { useSyncExternalStore } from "react";
-import { DEFAULT_TRANSLATION } from "./bible.js";
+import { DEFAULT_TRANSLATION, registerTranslations } from "./bible.js";
 
 const KEY = "nbbc-bible-v1";
 export const HIGHLIGHTS = [
@@ -19,7 +19,7 @@ const EMPTY = {
   collections: [], // [{ id, name, keys: [] }]
   history: [], // [{ t, b, c, at }] most recent first
   plans: {}, // planId -> { start: "YYYY-MM-DD", done: [dayIndex] }
-  settings: { translation: DEFAULT_TRANSLATION, fontSize: 1.25, theme: "paper", redLetter: true, footnotes: true, compareWith: null },
+  settings: { translation: DEFAULT_TRANSLATION, fontSize: 1.25, theme: "paper", redLetter: true, footnotes: true, compareWith: null, libraryTranslations: [] },
 };
 
 export const verseKey = (book, chapter, verse) => `${book}.${chapter}.${verse}`;
@@ -36,18 +36,20 @@ function load() {
 }
 
 let state = typeof window === "undefined" ? structuredClone(EMPTY) : load();
+registerTranslations(state.settings.libraryTranslations);
 const listeners = new Set();
 const emit = () => listeners.forEach((l) => l());
 
 function commit(next) {
   state = next;
+  registerTranslations(state.settings?.libraryTranslations);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage full or blocked: keep in memory */ }
   emit();
 }
 
 if (typeof window !== "undefined") {
   // Keep tabs in sync
-  window.addEventListener("storage", (e) => { if (e.key === KEY) { state = load(); emit(); } });
+  window.addEventListener("storage", (e) => { if (e.key === KEY) { state = load(); registerTranslations(state.settings.libraryTranslations); emit(); } });
 }
 
 export function useStudy() {
@@ -60,6 +62,11 @@ const now = () => new Date().toISOString();
 export const study = {
   get: () => state,
   setSetting: (k, v) => commit({ ...state, settings: { ...state.settings, [k]: v } }),
+  /** Remember a translation chosen from the full library (most recent first, up to 10). */
+  rememberTranslation: (t) => {
+    const list = [t, ...(state.settings.libraryTranslations ?? []).filter((x) => x.id !== t.id)].slice(0, 10);
+    commit({ ...state, settings: { ...state.settings, libraryTranslations: list } });
+  },
   highlight(keys, colour) {
     const h = { ...state.highlights };
     for (const k of keys) colour ? (h[k] = colour) : delete h[k];

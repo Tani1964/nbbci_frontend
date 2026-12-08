@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PiArrowRight, PiBookOpenText, PiTag } from "react-icons/pi";
-import { TRANSLATIONS, bookById, formatReference, parseReference, searchBible } from "../../lib/bible";
+import { bookById, translationById, formatReference, parseReference, searchBible } from "../../lib/bible";
 import { BOOKS } from "../../data/bibleBooks";
 import { POPULAR, SCOPES, TOPICS, scopeLabel, scopeRef } from "../../lib/bibleSuggest";
 import { useStudy } from "../../lib/study";
@@ -37,7 +37,7 @@ export default function Search() {
   const [params, setParams] = useSearchParams();
   const { settings } = useStudy();
   const q = params.get("q") ?? "";
-  const reading = TRANSLATIONS.find((t) => t.id === settings.translation);
+  const reading = translationById(settings.translation);
   const defaultBible = reading?.search ?? "web";
   const bible = params.get("in") ?? defaultBible;
   const scope = params.get("scope") ?? "all";
@@ -87,7 +87,7 @@ export default function Search() {
 
         {reading && !reading.search && (
           <p className="mt-4 max-w-prose border-l-2 border-plum bg-paper-2 px-4 py-3 text-sm text-ink-2">
-            Search isn&rsquo;t available in <span lang={reading.lang}>{reading.label}</span> yet, so word searches use an English translation. Book, chapter and verse suggestions still open in <span lang={reading.lang}>{reading.label}</span>.
+            Search isn&rsquo;t available in <span lang={reading.lang}>{reading.language ?? reading.label}</span> yet, so word searches use an English translation. Book, chapter and verse suggestions still open in <span lang={reading.lang}>{reading.language ?? reading.label}</span>.
           </p>
         )}
         <BibleSearchBox className="mt-8 max-w-3xl" initial={q} autoFocus={!q} onSearch={(text) => update({ q: text })} />
