@@ -27,6 +27,7 @@ export const church = {
   whatsapp: "https://wa.me/2348081494141", // CONFIRM number is on WhatsApp
   virtualPrayerLine: "https://join.freeconferencecall.com/newbbci",
   site: "https://www.nbbcil.org", // printed on church flyers. CONFIRM live domain
+  youtube: "https://www.youtube.com/@nbbcil",
 };
 
 export const socials = [
@@ -41,7 +42,7 @@ export const yearTheme = {
   title: "Our Year of Exponential Growth",
   verse:
     "May the Lord give you increase more and more, you and your children. May you be blessed by the Lord, who made heaven and earth.",
-  ref: "Psalm 115:14–15",
+  ref: "Psalm 115:14–15 (NKJV)",
   alsoRef: "Colossians 2:6–7",
 };
 
@@ -52,14 +53,16 @@ export const sundayFlow = [
   { time: "9:30", meridiem: "AM", title: "Worship Service", note: "Heartfelt worship, the preaching of the Word, and fellowship.", end: "11:30 AM" },
 ];
 
+// dow: 0 = Sunday. start/end are 24-hour Lagos time (WAT, UTC+1); used for
+// "next gathering", the live-now indicator and the calendar file.
 export const weekly = [
-  { day: "Sunday", title: "Pre-Worship Encounter", time: "8:00 – 8:30 AM", place: "Church Auditorium" },
-  { day: "Sunday", title: "Sunday School", time: "8:30 – 9:30 AM", place: "Church Auditorium" },
-  { day: "Sunday", title: "Worship Service", time: "9:30 – 11:30 AM", place: "Church Auditorium", highlight: true },
-  { day: "Monday", title: "Dew of Hermon", subtitle: "Early morning prayer", time: "6:00 – 6:30 AM", place: "Virtual", virtual: true },
-  { day: "Tuesday", title: "Business Men & Women Fellowship", subtitle: "Prayer session", time: "5:00 – 6:00 AM", place: "Virtual", virtual: true },
-  { day: "Wednesday", title: "Midweek Service", time: "5:30 – 7:00 PM", place: "Church Auditorium · streamed live" },
-  { day: "Saturday", title: "Choir Rehearsal", time: "12:00 Noon", place: "Church Auditorium" },
+  { day: "Sunday", dow: 0, start: "08:00", end: "08:30", title: "Pre-Worship Encounter", time: "8:00 – 8:30 AM", place: "Church Auditorium" },
+  { day: "Sunday", dow: 0, start: "08:30", end: "09:30", title: "Sunday School", time: "8:30 – 9:30 AM", place: "Church Auditorium" },
+  { day: "Sunday", dow: 0, start: "09:30", end: "11:30", title: "Worship Service", time: "9:30 – 11:30 AM", place: "Church Auditorium", highlight: true, streamed: true },
+  { day: "Monday", dow: 1, start: "06:00", end: "06:30", title: "Dew of Hermon", subtitle: "Early morning prayer", time: "6:00 – 6:30 AM", place: "Virtual", virtual: true },
+  { day: "Tuesday", dow: 2, start: "05:00", end: "06:00", title: "Business Men & Women Fellowship", subtitle: "Prayer session", time: "5:00 – 6:00 AM", place: "Virtual", virtual: true },
+  { day: "Wednesday", dow: 3, start: "17:30", end: "19:00", title: "Midweek Service", time: "5:30 – 7:00 PM", place: "Church Auditorium · streamed live", streamed: true },
+  { day: "Saturday", dow: 6, start: "12:00", title: "Choir Rehearsal", time: "12:00 Noon", place: "Church Auditorium", members: true },
 ];
 
 // Dated programme. Past items are hidden automatically on the Events page.
@@ -91,6 +94,11 @@ export const programme = {
 export const about = {
   intro:
     "New Birth Baptist Church Ikorodu is a vibrant community committed to raising fruitful disciples.",
+  // Home-page summary: a tightened edit of story[0] (same claims, fewer adjectives).
+  homeSummary:
+    "We are a Spirit-filled Baptist church in Ikorodu, and our purpose fits in four words from John 15:16: raising fruitful disciples. We are here to help people follow Jesus and bear fruit that lasts, for the glory of God.",
+  homeInvitation:
+    "Whether you are searching for a place to call home, exploring questions of faith, or simply curious, you are warmly invited to join us.",
   story: [
     "At New Birth Baptist Church (NBBC) Ikorodu, we are an enthusiastic, Spirit-filled community of believers passionately committed to making disciples for Christ. Our church slogan, “Raising Fruitful Disciples” (John 15:16), captures our unwavering focus and driving purpose: to nurture followers of Jesus who bear lasting spiritual fruit that glorifies God.",
     "Established decades ago in the heart of Ikorodu, NBBC has a rich history of ministry and impact in our local community and beyond. Our diverse, multicultural congregation comes together with one accord to worship God, grow in faith, and serve our local and global communities.",
@@ -162,7 +170,7 @@ export const deacons = [
     role: "Deaconess · Welfare & Services Ministry",
     photo: "/assets/church/leadership/deaconess-adebisi-ifegbesan-400.webp",
     focus: "center 25%",
-    verse: { text: "Being confident of this very thing, that He who has begun a good work in you will complete it until the day of Jesus Christ.", ref: "Philippians 1:6" },
+    verse: { text: "Being confident of this very thing, that He who has begun a good work in you will complete it until the day of Jesus Christ.", ref: "Philippians 1:6 (NKJV)" },
     bio: [
       "Dns. Adebisi Ifegbesan gave her life to Christ in April 1988 at Adelabu Street Baptist Church (now Good News Baptist Church), Surulere. She was baptized by immersion and completed training programmes including Follow the Master, Master Life, Serve the Master, Experiencing God and In God's Presence, serving as an usher, Sunday School teacher, baptismal class teacher, and member of the Evangelism Committee and Prayer Group.",
       "In 2006 her family relocated to Ikorodu, where the Lord guided them to New Birth Baptist Church. There she has served as an usher, Sunday School teacher, member of the Protocol and Security team, Prayer Group member, Teenagers' Coordinator, and baptismal class teacher, and completed Class 101, 201 and 301.",

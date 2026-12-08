@@ -40,7 +40,7 @@ export default function Give() {
 
   return (
     <>
-      <PageHeader eyebrow="Give" title={<>Generosity that <em>bears fruit</em>.</>} lede="Support the mission and community by giving your tithes and offerings. Your generosity makes a difference." />
+      <PageHeader eyebrow="Give" title={<>Generosity that <em>bears fruit</em>.</>} lede="Tithes, offerings and gifts for church projects can be sent to the accounts below, or brought to any service." />
 
       <section aria-label="Bank accounts" className="pb-section">
         <div className="container-site grid gap-6 lg:grid-cols-2">

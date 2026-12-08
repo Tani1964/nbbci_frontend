@@ -99,6 +99,7 @@ export default function SiteFooter() {
           </ul>
           <p className="text-sm text-cream/60">
             © {new Date().getFullYear()} {church.name}, {church.town}. A Baptist church in {church.address.region}.
+            <span className="mt-2 block text-xs text-cream/70">Scripture taken from the New King James Version®. Copyright © 1982 by Thomas Nelson. Used by permission. All rights reserved.</span>
           </p>
         </div>
       </div>

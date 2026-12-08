@@ -35,7 +35,14 @@ function Main() {
   const isHome = pathname === "/" || pathname === "/home";
   return (
     // Footer sits inside Suspense so it never renders above a page that is still loading (no layout shift).
-    <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+    <Suspense
+      fallback={
+        <div className="page-loading grid min-h-screen place-items-center" role="status" aria-live="polite">
+          <img src="/assets/church/brand/nbbc-logo-96.webp" alt="" width="48" height="48" className="h-12 w-12 rounded-full" />
+          <span className="sr-only">Loading page…</span>
+        </div>
+      }
+    >
     <main id="main" tabIndex={-1} className={`flex-1 outline-none ${isHome ? "" : "pt-[72px] md:pt-20"}`}>
         <div key={isHome ? "home" : pathname} className={isHome ? undefined : "page-enter"}>
         <Routes>

@@ -7,6 +7,7 @@ import { recordings } from "../data/media";
 import { usePageMeta, useReveal } from "../lib/hooks";
 import { takeIntro } from "../lib/intro";
 import { inSeason, useSeason } from "../lib/season";
+import { useNextGathering } from "../lib/useSchedule";
 import { BethlehemStar, ChristmasLights, Confetti, DawnRays, Fireworks, SantaHat, SeasonEmblem, Starlight, useBurstOnView } from "../components/festive";
 import { ArrowLink, ButtonLink, Photo, Picture, Scripture, SectionHeading } from "../components/ui";
 import { FindUs, SundayTimeline, WeeklyRhythm } from "../components/sections";
@@ -148,7 +149,7 @@ function Hero({ season }) {
           ))}
         </h1>
         <p className="hero-fade mt-8 max-w-md text-lede text-cream/85 md:mt-10" style={{ "--d": "3.9s" }}>
-          Come as you are. Worship with us this Sunday at 9:30 AM, off Haruna Bus-stop, Ikorodu.
+          Sunday worship starts at 9:30 AM, just off Haruna Bus-stop in Ikorodu. You don’t need to know anyone to come.
         </p>
         <div className="hero-fade mt-8 flex flex-wrap items-center gap-3" style={{ "--d": "4.05s" }}>
           <ButtonLink to="/visit" variant="light">
@@ -158,6 +159,7 @@ function Hero({ season }) {
             <PiPlayFill aria-hidden className="h-4 w-4" /> Watch a service
           </ButtonLink>
         </div>
+        <NextGathering />
       </div>
 
       {/* This Sunday – the when & where, before anything else */}
@@ -228,6 +230,88 @@ function SeasonFeature({ season }) {
   );
 }
 
+const clock = (hhmm) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  if (h === 12 && m === 0) return "12:00 Noon";
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+};
+
+/** One honest line: when you could next be with us (Lagos time). */
+function NextGathering() {
+  const next = useNextGathering();
+  if (!next) return null;
+  return (
+    <p className="hero-fade mt-6 text-[0.9375rem] text-cream/75" style={{ "--d": "4.15s" }} aria-live="polite">
+      {next.live ? (
+        <>
+          <span className="live-dot mr-2 inline-block align-middle" aria-hidden />
+          <span className="font-semibold text-cream">{next.title} is happening now.</span>{" "}
+          {next.streamed && (
+            <a href={`${church.youtube}/live`} target="_blank" rel="noopener noreferrer" className="underline decoration-cream/40 underline-offset-4 hover:decoration-cream">
+              Watch live<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+        </>
+      ) : (
+        <>
+          Next: <span className="font-semibold text-cream">{next.title}</span> · {next.day} {clock(next.start)}
+          {" "}<span className="text-cream/55">(Lagos time)</span> · {next.when}
+        </>
+      )}
+    </p>
+  );
+}
+
+const PATHS = [
+  {
+    q: "It’s my first time",
+    body: "When to arrive, where to go, and how a Sunday morning flows, so nothing about your first visit is a surprise.",
+    to: "/visit",
+    cta: "Plan your first visit",
+  },
+  {
+    q: "I’m carrying something heavy",
+    body: "You don’t need the right words. Send a prayer request, with no name required, or ask for a quiet conversation with our pastoral team.",
+    to: "/prayer",
+    cta: "Find prayer & care",
+  },
+  {
+    q: "I’m part of the family",
+    body: "This month’s programme, the latest service recordings, and ways to give.",
+    to: "/events",
+    cta: "See what’s on",
+    extra: [{ to: "/media", label: "Services" }, { to: "/give", label: "Give" }],
+  },
+];
+
+/** Three plain starting points, written for how people actually arrive. */
+function StartHere() {
+  return (
+    <section aria-labelledby="start-title" className="border-b hairline py-section">
+      <div className="container-site">
+        <SectionHeading eyebrow="Start here" title={<span id="start-title">Wherever you are today, there&rsquo;s a place to begin.</span>} />
+        <ol className="mt-14 grid border-t-2 border-ink md:grid-cols-3">
+          {PATHS.map((p, i) => (
+            <li key={p.to} className="path group relative flex flex-col border-b hairline py-9 md:border-b-0 md:border-l md:px-8 md:first:border-l-0 md:first:pl-0" data-reveal style={{ "--reveal-delay": `${i * 110}ms` }}>
+              <span className="text-xs font-semibold tabular-nums tracking-[0.14em] text-ink-2">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="mt-4 text-display-m">{p.q}</h3>
+              <p className="mt-4 max-w-sm flex-1 text-ink-2">{p.body}</p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <Link to={p.to} className="link-arrow after:absolute after:inset-0 after:content-['']">
+                  {p.cta} <PiArrowRight aria-hidden className="h-4 w-4" />
+                </Link>
+                {p.extra?.map((x) => (
+                  <Link key={x.to} to={x.to} className="relative z-[1] text-sm font-semibold text-ink-2 underline decoration-ink/20 underline-offset-4 hover:text-ink">{x.label}</Link>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function ThemeOfTheYear() {
   return (
     <section aria-labelledby="theme-title" className="border-b hairline">
@@ -254,7 +338,7 @@ function WhoWeAre() {
         <div className="lg:col-span-6 lg:pt-10">
           <SectionHeading eyebrow="Who we are" title={<span id="who-title">A Spirit-filled community in the heart of Ikorodu.</span>} />
           <div className="mt-8 max-w-prose space-y-5 text-lede text-ink-2" data-reveal>
-            <p>{about.story[0]}</p>
+            <p>{about.homeSummary}</p>
           </div>
           <ol className="mt-10 grid max-w-prose grid-cols-2 gap-x-8 border-t hairline pt-6 sm:grid-cols-3" aria-label="Our five pillars" data-reveal>
             {about.pillars.map((p, i) => (
@@ -333,7 +417,7 @@ function FirstSunday() {
       <div className="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <SectionHeading eyebrow="Your first Sunday" title={<span id="first-title">Here is how a Sunday morning flows.</span>} lede="Join us for any part of the morning. If it is your first time, the 9:30 AM Worship Service is a good place to start, and there is a Children Church for little ones." />
+            <SectionHeading eyebrow="Your first Sunday" title={<span id="first-title">Here is how a Sunday morning flows.</span>} lede="Come for any part of the morning. If it’s your first time, 9:30 AM is a good place to start, and there’s Children Church for little ones." />
             <div className="mt-8 flex flex-wrap gap-3" data-reveal>
               <ButtonLink to="/visit">Plan your visit</ButtonLink>
               <ButtonLink to="/visit#find-us" variant="outline">Get directions</ButtonLink>
@@ -362,7 +446,7 @@ function ThisIsNBBC() {
   return (
     <section ref={ref} aria-labelledby="faces-title" className="overflow-hidden bg-paper-2 py-section">
       <div className="container-site">
-        <SectionHeading eyebrow="This is New Birth" title={<span id="faces-title">One family, many faces.</span>} lede={about.invitation} />
+        <SectionHeading eyebrow="This is New Birth" title={<span id="faces-title">One family, many faces.</span>} lede={about.homeInvitation} />
       </div>
       {/* Slow marquee of real members; pauses on hover/focus. Reduced motion: a static scroller. */}
       <div className="marquee mt-14 overflow-x-auto [scrollbar-width:none] motion-safe:overflow-hidden" tabIndex={0} role="region" aria-label="Members of our church family">
@@ -391,7 +475,7 @@ function Rhythm() {
     <section aria-labelledby="rhythm-title" className="py-section">
       <div className="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
-          <SectionHeading eyebrow="Through the week" title={<span id="rhythm-title">Gather with us.</span>} lede="Sunday is the centre of our week, with prayer, worship and fellowship every day in between." />
+          <SectionHeading eyebrow="Through the week" title={<span id="rhythm-title">Prayer and worship, most days of the week.</span>} lede="Sunday is the heart of it. Two prayer meetings run online before work, and the Midweek Service keeps us close in between." />
           <div className="mt-8" data-reveal><ArrowLink to="/events">See the programme</ArrowLink></div>
         </div>
         <div className="lg:col-span-8">
@@ -407,7 +491,7 @@ function MinistriesIndex() {
     <section aria-labelledby="min-title" className="border-t hairline py-section">
       <div className="container-site">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHeading eyebrow="Ministries" title={<span id="min-title">Find your place to grow and serve.</span>} />
+          <SectionHeading eyebrow="Ministries" title={<span id="min-title">Six ministries, thirty-four ways to serve.</span>} />
           <div data-reveal><ArrowLink to="/ministries">All ministries</ArrowLink></div>
         </div>
         <ul className="mt-14 border-t-2 border-ink">
@@ -436,7 +520,7 @@ function LatestService() {
         <div className="lg:col-span-5">
           <SectionHeading tone="light" eyebrow="Watch & listen" title={<span id="watch-title">Can’t be with us in person?</span>} lede="Sunday and midweek services stream live on YouTube and Facebook, and you can listen on NBBCI Radio." />
           <div className="mt-8 flex flex-wrap gap-3" data-reveal>
-            <ButtonLink to="/media" variant="light">Browse services</ButtonLink>
+            <ButtonLink to="/media" variant="light">Browse recent services</ButtonLink>
             <ButtonLink href="https://nbbciradio.ismyradio.com" variant="outline-light">NBBCI Radio</ButtonLink>
           </div>
         </div>
@@ -463,9 +547,9 @@ function GiveAndPray() {
       <div className="border-b hairline px-gutter py-section md:border-b-0 md:border-r">
         <div className="ml-auto max-w-xl">
           <p className="eyebrow mb-5" data-reveal>Give</p>
-          <h2 className="text-display-m" data-reveal>Partner with the work God is doing here.</h2>
-          <p className="mt-5 max-w-md text-ink-2" data-reveal>Give your tithes and offerings by bank transfer, or in person during any service.</p>
-          <div className="mt-8" data-reveal><ButtonLink to="/give">Ways to give</ButtonLink></div>
+          <h2 className="text-display-m" data-reveal>Give toward the mission in Ikorodu.</h2>
+          <p className="mt-5 max-w-md text-ink-2" data-reveal>Tithes, offerings and project gifts can go by bank transfer, or be brought to any service.</p>
+          <div className="mt-8" data-reveal><ButtonLink to="/give">See the account details</ButtonLink></div>
         </div>
       </div>
       <div className="px-gutter py-section">
@@ -484,7 +568,7 @@ function Visit() {
   return (
     <section id="find-us" aria-labelledby="visit-title" className="border-t hairline bg-paper-2 py-section">
       <div className="container-site">
-        <SectionHeading eyebrow="Find us" title={<span id="visit-title">We would love to welcome you.</span>} className="mb-12" />
+        <SectionHeading eyebrow="Find us" title={<span id="visit-title">Find us off Haruna Bus-stop.</span>} className="mb-12" />
         <FindUs />
       </div>
     </section>
@@ -503,6 +587,7 @@ export default function Home() {
     <>
       <Hero season={season} />
       {season && <SeasonFeature season={season} />}
+      <StartHere />
       <ThemeOfTheYear />
       <WhoWeAre />
       <Pastor />
