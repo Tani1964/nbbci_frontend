@@ -15,6 +15,8 @@ const SEARCHABLE = [
   { id: "web", label: "World English Bible" },
   { id: "kjv", label: "King James Version" },
   { id: "asv", label: "American Standard Version" },
+  { id: "geneva", label: "Geneva Bible (1599)" },
+  { id: "ha_con", label: "Hausa Contemporary Bible" },
 ];
 const MATCHES = [
   { id: "and", label: "All the words" },
@@ -35,7 +37,8 @@ export default function Search() {
   const [params, setParams] = useSearchParams();
   const { settings } = useStudy();
   const q = params.get("q") ?? "";
-  const defaultBible = TRANSLATIONS.find((t) => t.id === settings.translation)?.search ?? "web";
+  const reading = TRANSLATIONS.find((t) => t.id === settings.translation);
+  const defaultBible = reading?.search ?? "web";
   const bible = params.get("in") ?? defaultBible;
   const scope = params.get("scope") ?? "all";
   const match = params.get("match") ?? "and";
@@ -82,6 +85,11 @@ export default function Search() {
         <h1 className="text-display-l">Search the Bible</h1>
         <p className="mt-3 max-w-prose text-ink-2">Type a book, chapter or verse to jump straight there, or any word or phrase to search. Suggestions appear as you type.</p>
 
+        {reading && !reading.search && (
+          <p className="mt-4 max-w-prose border-l-2 border-plum bg-paper-2 px-4 py-3 text-sm text-ink-2">
+            Search isn&rsquo;t available in <span lang={reading.lang}>{reading.label}</span> yet, so word searches use an English translation. Book, chapter and verse suggestions still open in <span lang={reading.lang}>{reading.label}</span>.
+          </p>
+        )}
         <BibleSearchBox className="mt-8 max-w-3xl" initial={q} autoFocus={!q} onSearch={(text) => update({ q: text })} />
 
         <div className="mt-4 flex max-w-3xl flex-wrap gap-3" role="group" aria-label="Search options">
