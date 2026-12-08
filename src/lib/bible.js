@@ -191,6 +191,8 @@ export function normaliseChapter(json) {
     verseCount: json.numberOfVerses,
     blocks,
     hasJesus: blocks.some((b) => b.type === "verse" && b.segs.some((s) => s.jesus)),
+    // Recorded narrations. Wordproject recordings are left out: its terms don't allow reuse elsewhere.
+    audio: Object.entries(json.thisChapterAudioLinks ?? {}).filter(([id, url]) => id !== "wordproject" && typeof url === "string").map(([id, url]) => ({ id, url })),
   };
 }
 

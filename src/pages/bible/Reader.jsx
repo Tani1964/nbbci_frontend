@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   PiCaretLeft, PiCaretRight, PiCaretDown, PiTextAa, PiArrowsOutSimple, PiArrowsInSimple, PiBookmarkSimple, PiBookmarkSimpleFill,
-  PiNotePencil, PiCopy, PiShareNetwork, PiFolderSimplePlus, PiX, PiEraser, PiArrowClockwise, PiArrowUpRight,
+  PiNotePencil, PiCopy, PiShareNetwork, PiFolderSimplePlus, PiX, PiEraser, PiArrowClockwise, PiArrowUpRight, PiHeadphones,
 } from "react-icons/pi";
 import { DEFAULT_TRANSLATION, EXTERNAL_VERSIONS, LIBRARY_GROUP, TRANSLATIONS, fromCatalog, registerTranslations, TRANSLATION_GROUPS, adjacentChapter, externalPassageUrl, bookById, fetchChapter, formatReference, translationById, verseText } from "../../lib/bible";
 import { HIGHLIGHTS, study, useStudy, verseKey } from "../../lib/study";
@@ -10,6 +10,8 @@ import { usePageMeta } from "../../lib/hooks";
 import BookPicker from "../../components/bible/BookPicker";
 import BibleSearchBox from "../../components/bible/BibleSearchBox";
 import TranslationLibrary from "../../components/bible/TranslationLibrary";
+import ListenBar from "../../components/bible/ListenBar";
+import { listenSession } from "../../lib/listenSession";
 import { BibleNav, shareOrCopy, toast, useChapter } from "../../components/bible/common";
 
 const THEMES = [
@@ -19,7 +21,7 @@ const THEMES = [
 ];
 
 /* --------------------------- verse rendering --------------------------- */
-function Verse({ block, selected, onToggle, highlight, hasNote, bookmarked, redLetter, footnotes, flash }) {
+function Verse({ block, selected, onToggle, highlight, hasNote, bookmarked, redLetter, footnotes, flash, speaking }) {
   const poem = block.segs.some((s) => s.poem);
   const Tag = poem ? "div" : "span";
   return (
@@ -28,9 +30,10 @@ function Verse({ block, selected, onToggle, highlight, hasNote, bookmarked, redL
       role="button"
       tabIndex={0}
       aria-pressed={selected}
+      aria-current={speaking || undefined}
       onClick={(e) => { if (!e.target.closest("details")) onToggle(block.n); }}
       onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest("details")) { e.preventDefault(); onToggle(block.n); } }}
-      className={`verse cursor-pointer rounded-[3px] outline-offset-2 transition-[background-color,box-shadow] duration-300 ${selected ? "is-selected" : ""} ${flash ? "is-flash" : ""} ${poem ? "block" : ""}`}
+      className={`verse cursor-pointer rounded-[3px] outline-offset-2 transition-[background-color,box-shadow] duration-300 ${selected ? "is-selected" : ""} ${flash ? "is-flash" : ""} ${speaking ? "is-speaking" : ""} ${poem ? "block" : ""}`}
       style={highlight ? { backgroundColor: HIGHLIGHTS.find((h) => h.id === highlight)?.css } : undefined}
     >
       <sup className="verse-num mr-1 select-none font-sans text-[0.62em] font-semibold text-plum">{block.n}</sup>
@@ -186,6 +189,17 @@ export default function Reader() {
   const [picker, setPicker] = useState(false);
   const [libraryFor, setLibraryFor] = useState(null); // "read" | "compare" | null
   const [moreVersions, setMoreVersions] = useState(false);
+  const [listening, setListeningState] = useState(() => listenSession.open);
+  const setListening = (v) => setListeningState((was) => { const now = typeof v === "function" ? v(was) : v; listenSession.open = now; if (!now) listenSession.resumeUntil = 0; return now; });
+  const [speaking, setSpeaking] = useState(null);
+  // Follow the verse being read aloud, without yanking the page if it's already in view.
+  useEffect(() => {
+    if (!speaking) return;
+    const el = document.getElementById(`v${speaking}`);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 140 || r.bottom > window.innerHeight - 140) el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [speaking]);
   const [panel, setPanel] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [collOpen, setCollOpen] = useState(false);
@@ -320,7 +334,11 @@ export default function Reader() {
           <div className="ml-auto hidden min-w-0 flex-1 sm:block sm:max-w-xs">
             <BibleSearchBox size="sm" placeholder="Go to “Ps 23” or search" label="Go to a passage or search" keepText={false} />
           </div>
-          <button ref={panelBtn} type="button" onClick={() => setPanel((p) => !p)} aria-expanded={panel} aria-controls="reader-settings" className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/5 sm:ml-0" aria-label="Reading settings">
+          <button type="button" onClick={() => setListening((l) => !l)} aria-pressed={listening} aria-label={listening ? "Hide audio player" : "Listen to this chapter"} title="Listen"
+            className={`ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/5 sm:ml-0 ${listening ? "bg-plum/10 text-plum" : ""}`}>
+            <PiHeadphones aria-hidden className="h-5 w-5" />
+          </button>
+          <button ref={panelBtn} type="button" onClick={() => setPanel((p) => !p)} aria-expanded={panel} aria-controls="reader-settings" className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/5" aria-label="Reading settings">
             <PiTextAa aria-hidden className="h-5 w-5" />
           </button>
           <button type="button" onClick={() => setFocus((f) => !f)} aria-pressed={focus} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/5" aria-label={focus ? "Leave focus mode" : "Focus mode"} title={focus ? "Leave focus mode (Esc)" : "Focus mode"}>
@@ -374,7 +392,14 @@ export default function Reader() {
           {tr.lang !== "en" && primary.data?.bookName && (
             <p className="mt-2 font-display text-display-s text-ink-2" lang={tr.lang}>{primary.data.bookName} {chapter}</p>
           )}
-          <p className="mt-3 text-sm text-ink-2">Tap a verse to highlight, bookmark, note, copy or share it.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+            {!listening && (
+              <button type="button" onClick={() => setListening(true)} className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-plum px-4 text-sm font-semibold text-plum hover:bg-plum hover:text-plum-ink">
+                <PiHeadphones aria-hidden className="h-4 w-4" /> Listen to this chapter
+              </button>
+            )}
+            <p className="text-sm text-ink-2">Tap a verse to highlight, bookmark, note, copy or share it.</p>
+          </div>
         </header>
 
         {primary.status === "error" && (
@@ -418,7 +443,7 @@ export default function Reader() {
                       <Verse block={v} selected={selected.has(v.n)} onToggle={toggle} flash={flash === v.n}
                         highlight={st.highlights[verseKey(book, chapter, v.n)]} hasNote={!!st.notes[verseKey(book, chapter, v.n)]}
                         bookmarked={st.bookmarks.some((x) => x.key === verseKey(book, chapter, v.n))}
-                        redLetter={settings.redLetter} footnotes={settings.footnotes} />{" "}
+                        redLetter={settings.redLetter} footnotes={settings.footnotes} speaking={speaking === v.n} />{" "}
                     </Fragment>
                   ))}
                 </p>
@@ -438,7 +463,7 @@ export default function Reader() {
                 <div lang={tr.lang} dir={tr.dir}>
                   <Verse block={v} selected={selected.has(v.n)} onToggle={toggle} flash={flash === v.n}
                     highlight={st.highlights[verseKey(book, chapter, v.n)]} hasNote={!!st.notes[verseKey(book, chapter, v.n)]}
-                    bookmarked={st.bookmarks.some((x) => x.key === verseKey(book, chapter, v.n))} redLetter={settings.redLetter} footnotes={false} />
+                    bookmarked={st.bookmarks.some((x) => x.key === verseKey(book, chapter, v.n))} redLetter={settings.redLetter} footnotes={false} speaking={speaking === v.n} />
                 </div>
                 <div className="text-[0.92em] text-ink-2" lang={translationById(compareWith).lang} dir={translationById(compareWith).dir}>
                   {secondaryVerses.get(v.n) ? <><sup className="mr-1 font-sans text-[0.62em] font-semibold">{v.n}</sup>{verseText(secondaryVerses.get(v.n))}</> : null}
@@ -500,7 +525,7 @@ export default function Reader() {
 
       {/* Selection actions */}
       {sel.length > 0 && (
-        <div className="verse-actions fixed inset-x-0 bottom-4 z-40 flex justify-center px-3" role="toolbar" aria-label={`Actions for ${selRef}`}>
+        <div className={`verse-actions fixed inset-x-0 z-40 flex justify-center px-3 ${listening ? "bottom-[calc(var(--listen-h,8.5rem)+0.75rem)]" : "bottom-4"}`} role="toolbar" aria-label={`Actions for ${selRef}`}>
           <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-ink/10 bg-paper px-2 py-1.5 shadow-[0_12px_40px_-12px_rgba(30,20,25,0.45)] [scrollbar-width:none]">
             <span className="hidden whitespace-nowrap px-3 text-sm font-semibold sm:inline">{selRef}</span>
             {HIGHLIGHTS.map((h) => (
@@ -524,6 +549,11 @@ export default function Reader() {
         </div>
       )}
 
+      {listening && (
+        <ListenBar data={primary.status === "ready" ? primary.data : null} tr={tr} label={label}
+          onNext={next ? () => go(next) : null} onClose={() => setListening(false)} onSpeaking={setSpeaking}
+          onSwitchToRecording={translation !== DEFAULT_TRANSLATION ? () => chooseTranslation(DEFAULT_TRANSLATION) : null} />
+      )}
       <TranslationLibrary open={!!libraryFor} onClose={() => setLibraryFor(null)} current={libraryFor === "compare" ? settings.compareWith : translation}
         title={libraryFor === "compare" ? "Compare with any translation" : "All translations"}
         onPick={(t) => {
