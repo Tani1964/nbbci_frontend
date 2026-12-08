@@ -58,14 +58,14 @@ function LiveNow({ light }) {
 function Wordmark({ light }) {
   const season = useSeason();
   return (
-    <Link to="/" className="group flex items-center gap-3">
+    <Link to="/" className="group flex min-w-0 items-center gap-2.5 sm:gap-3">
       <span className="relative shrink-0">
         <img src="/assets/church/brand/nbbc-logo-96.webp" alt="" width="44" height="44" className="h-10 w-10 rounded-full bg-white md:h-11 md:w-11" />
         {season?.id === "christmas" && <SantaHat className="header-hat absolute -left-[30%] -top-[50%] w-[86%]" style={{ transform: "scaleX(-1) rotate(22deg)" }} />}
       </span>
       <span className="leading-none">
-        <span className={`block font-display text-[1.15rem] tracking-[-0.01em] md:text-[1.3rem] ${light ? "text-cream" : "text-ink"}`}>New Birth Baptist Church</span>
-        <span className={`mt-1 block text-[0.6875rem] font-semibold uppercase tracking-[0.2em] ${light ? "text-cream/75" : "text-ink-2"}`}>Ikorodu · Lagos</span>
+        <span className={`block font-display text-[1rem] tracking-[-0.01em] min-[375px]:text-[1.15rem] md:text-[1.3rem] ${light ? "text-cream" : "text-ink"}`}>New Birth Baptist Church</span>
+        <span className={`mt-1 block whitespace-nowrap text-[0.625rem] font-semibold uppercase tracking-[0.2em] min-[375px]:text-[0.6875rem] ${light ? "text-cream/75" : "text-ink-2"}`}>Ikorodu · Lagos</span>
         <span className="sr-only">, home page</span>
       </span>
     </Link>
@@ -181,7 +181,7 @@ export default function SiteHeader() {
           overlay ? "border-b border-transparent bg-transparent" : "border-b border-line/10 bg-paper/95 backdrop-blur-md"
         }`}
       >
-        <div className="container-site flex h-[72px] items-center justify-between gap-6 md:h-20">
+        <div className="container-site flex h-[72px] items-center justify-between gap-2 sm:gap-6 md:h-20">
           <Wordmark light={light} />
 
           <nav aria-label="Main" className="hidden lg:block">
@@ -210,7 +210,7 @@ export default function SiteHeader() {
               className="grid h-11 w-11 place-items-center rounded-full transition-colors duration-300 hover:bg-black/5 dark:hover:bg-white/10">
               <PiMagnifyingGlass aria-hidden className="h-5 w-5" />
             </button>
-            <ThemeToggle />
+            <div className="hidden min-[375px]:block"><ThemeToggle /></div>
             <div className="hidden sm:block"><AccountMenu light={light} /></div>
             <Link
               to="/give"
@@ -273,6 +273,11 @@ export default function SiteHeader() {
             ))}
           </ul>
           {supabaseConfigured && <MobileAccount open={open} />}
+          {/* On the narrowest phones the theme switch lives here instead of the header. */}
+          <div className="mt-6 flex items-center gap-3 min-[375px]:hidden">
+            <ThemeToggle className="border border-ink/15" />
+            <span className="text-sm text-ink-2">Light or dark theme</span>
+          </div>
           <div className="mt-auto pt-10 text-ink-2">
             <p className="eyebrow mb-3">Every Sunday</p>
             <p className="font-display text-2xl text-ink">Worship Service · 9:30 AM</p>

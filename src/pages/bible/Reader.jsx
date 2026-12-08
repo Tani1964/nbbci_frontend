@@ -2,9 +2,9 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   PiCaretLeft, PiCaretRight, PiCaretDown, PiTextAa, PiArrowsOutSimple, PiArrowsInSimple, PiBookmarkSimple, PiBookmarkSimpleFill,
-  PiNotePencil, PiCopy, PiShareNetwork, PiFolderSimplePlus, PiX, PiEraser, PiArrowClockwise,
+  PiNotePencil, PiCopy, PiShareNetwork, PiFolderSimplePlus, PiX, PiEraser, PiArrowClockwise, PiArrowUpRight,
 } from "react-icons/pi";
-import { TRANSLATIONS, TRANSLATION_GROUPS, adjacentChapter, bookById, fetchChapter, formatReference, translationById, verseText } from "../../lib/bible";
+import { EXTERNAL_VERSIONS, TRANSLATIONS, TRANSLATION_GROUPS, adjacentChapter, externalPassageUrl, bookById, fetchChapter, formatReference, translationById, verseText } from "../../lib/bible";
 import { HIGHLIGHTS, study, useStudy, verseKey } from "../../lib/study";
 import { usePageMeta } from "../../lib/hooks";
 import BookPicker from "../../components/bible/BookPicker";
@@ -254,26 +254,31 @@ export default function Reader() {
 
       {/* Toolbar */}
       <div ref={toolbarRef} className="reader-toolbar sticky top-[72px] z-30 border-b hairline bg-[var(--reader-bg)] md:top-20">
-        <div className="container-site flex flex-wrap items-center gap-2 py-2">
-          <button type="button" onClick={() => setPicker(true)} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 font-display text-xl hover:bg-ink/5" aria-haspopup="dialog">
-            {label} <PiCaretDown aria-hidden className="h-4 w-4 text-ink-2" />
+        <div className="container-site flex items-center gap-1.5 py-2 sm:gap-2">
+          <button type="button" onClick={() => setPicker(true)} className="inline-flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-full px-2 font-display text-lg hover:bg-ink/5 sm:px-3 sm:text-xl" aria-haspopup="dialog">
+            <span className="truncate">{label}</span> <PiCaretDown aria-hidden className="h-4 w-4 shrink-0 text-ink-2" />
           </button>
-          <label className="sr-only" htmlFor="tr-select">Translation</label>
-          <select id="tr-select" value={translation} onChange={(e) => { study.setSetting("translation", e.target.value); if (params.get("t")) { params.delete("t"); setParams(params, { replace: true }); } }}
-            className="min-h-[40px] max-w-[7.5rem] truncate rounded-full border border-ink/15 bg-transparent px-3 text-sm font-semibold sm:max-w-[16rem]">
-            {TRANSLATION_GROUPS.map((g) => (
-              <optgroup key={g} label={g}>
-                {TRANSLATIONS.filter((t) => t.group === g).map((t) => <option key={t.id} value={t.id}>{t.label}{t.english ? "" : ` · ${t.name}`}</option>)}
-              </optgroup>
-            ))}
-          </select>
+          {/* Shows the short code; the native menu underneath lists the full names. */}
+          <div className="relative inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-ink/15 px-3 text-sm font-semibold focus-within:ring-2 focus-within:ring-plum">
+            <span aria-hidden lang={tr.lang}>{tr.label}</span>
+            <PiCaretDown aria-hidden className="h-3.5 w-3.5 text-ink-2" />
+            <label className="sr-only" htmlFor="tr-select">Translation</label>
+            <select id="tr-select" value={translation} onChange={(e) => { study.setSetting("translation", e.target.value); if (params.get("t")) { params.delete("t"); setParams(params, { replace: true }); } }}
+              className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0">
+              {TRANSLATION_GROUPS.map((g) => (
+                <optgroup key={g} label={g}>
+                  {TRANSLATIONS.filter((t) => t.group === g).map((t) => <option key={t.id} value={t.id}>{t.english ? `${t.label} (${t.english})` : `${t.label} · ${t.name}`}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </div>
           <div className="ml-auto hidden min-w-0 flex-1 sm:block sm:max-w-xs">
             <BibleSearchBox size="sm" placeholder="Go to “Ps 23” or search" label="Go to a passage or search" keepText={false} />
           </div>
-          <button ref={panelBtn} type="button" onClick={() => setPanel((p) => !p)} aria-expanded={panel} aria-controls="reader-settings" className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5 sm:ml-0 ml-auto" aria-label="Reading settings">
+          <button ref={panelBtn} type="button" onClick={() => setPanel((p) => !p)} aria-expanded={panel} aria-controls="reader-settings" className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/5 sm:ml-0" aria-label="Reading settings">
             <PiTextAa aria-hidden className="h-5 w-5" />
           </button>
-          <button type="button" onClick={() => setFocus((f) => !f)} aria-pressed={focus} className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5" aria-label={focus ? "Leave focus mode" : "Focus mode"} title={focus ? "Leave focus mode (Esc)" : "Focus mode"}>
+          <button type="button" onClick={() => setFocus((f) => !f)} aria-pressed={focus} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/5" aria-label={focus ? "Leave focus mode" : "Focus mode"} title={focus ? "Leave focus mode (Esc)" : "Focus mode"}>
             {focus ? <PiArrowsInSimple aria-hidden className="h-5 w-5" /> : <PiArrowsOutSimple aria-hidden className="h-5 w-5" />}
           </button>
         </div>
@@ -402,6 +407,23 @@ export default function Reader() {
               </button>
             ) : <span />}
           </nav>
+        )}
+
+        {primary.data && (
+          <div className={`mx-auto mt-10 border hairline p-5 ${compareWith ? "" : "max-w-[38rem]"}`}>
+            <p className="text-sm font-semibold">Read {label} in another version</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {EXTERNAL_VERSIONS.map((v) => (
+                <li key={v.code}>
+                  <a href={externalPassageUrl(v.code, label)} target="_blank" rel="noopener noreferrer" title={v.name}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-ink/15 px-4 text-sm font-semibold hover:border-plum hover:text-plum">
+                    {v.code}<PiArrowUpRight aria-hidden className="h-3.5 w-3.5" /><span className="sr-only">: {v.name} on BibleGateway (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-ink-2">These versions are copyrighted, so they open on BibleGateway.</p>
+          </div>
         )}
 
         {primary.data && (

@@ -30,6 +30,18 @@ export const TRANSLATIONS = [
   { id: "ibo_bib", label: "Igbo", name: "Baịbụlụ Nsọ nʼIgbo Ndị Ugbu a", english: "Igbo Contemporary Bible", group: "Nigerian languages", lang: "ig", note: "Igbo Contemporary Bible", search: null, url: "https://ebible.org/Scriptures/details.php?id=ibo", credit: { text: "© 2020 Biblica, Inc.", ...CC_BY_SA } },
   { id: "hau_bib", label: "Hausa", name: "Littafi Mai Tsarki, Sabon Rai Don Kowa", english: "Hausa Contemporary Bible", group: "Nigerian languages", lang: "ha", note: "Hausa Contemporary Bible", search: "ha_con", url: "https://ebible.org/Scriptures/details.php?id=hausa", credit: { text: "© 2009, 2020 Biblica, Inc.", ...CC_BY_SA } },
 ];
+/**
+ * Copyrighted versions people ask for. Their text can't be hosted here without a publisher licence,
+ * so the reader links to the same passage on BibleGateway, which is licensed to show them.
+ */
+export const EXTERNAL_VERSIONS = [
+  { code: "NIV", name: "New International Version" },
+  { code: "NKJV", name: "New King James Version" },
+  { code: "GNT", name: "Good News Translation (Good News Bible)" },
+  { code: "AMP", name: "Amplified Bible" },
+];
+export const externalPassageUrl = (code, ref) => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(ref)}&version=${code}`;
+
 export const DEFAULT_TRANSLATION = "BSB";
 export const translationById = (id) => TRANSLATIONS.find((t) => t.id === id) ?? TRANSLATIONS[0];
 
