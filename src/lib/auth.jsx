@@ -80,6 +80,14 @@ export function AuthProvider({ children }) {
     return error;
   }, [start]);
 
+  // The same email carries a code, for when the link opens in another browser (e.g. the
+  // Gmail app's own) instead of the one the person started in.
+  const verifyCode = useCallback(async (email, token) => {
+    const sb = await start();
+    const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+    return error;
+  }, [start]);
+
   const signOut = useCallback(async () => {
     const sb = await start();
     await sb.auth.signOut();
@@ -95,7 +103,7 @@ export function AuthProvider({ children }) {
 
   const isStaff = state.profile?.role === "moderator" || state.profile?.role === "admin";
   return (
-    <AuthContext.Provider value={{ ...state, isStaff, isAdmin: state.profile?.role === "admin", sync, start, signIn, signOut, refreshProfile, client: () => client.current }}>
+    <AuthContext.Provider value={{ ...state, isStaff, isAdmin: state.profile?.role === "admin", sync, start, signIn, verifyCode, signOut, refreshProfile, client: () => client.current }}>
       {children}
     </AuthContext.Provider>
   );
