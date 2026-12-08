@@ -9,6 +9,9 @@ import { headerShouldAnimate } from "../lib/intro";
 import { useSeason } from "../lib/season";
 import { SantaHat } from "./festive";
 import { useLiveService } from "../lib/useSchedule";
+import AccountMenu, { initialOf, useSignOut } from "./AccountMenu";
+import { useAuth } from "../lib/auth";
+import { supabaseConfigured } from "../lib/supabase";
 
 const NAV = [
   { label: "About", to: "/about-us" },
@@ -66,6 +69,37 @@ function Wordmark({ light }) {
         <span className="sr-only">, home page</span>
       </span>
     </Link>
+  );
+}
+
+/** Account section at the foot of the mobile menu. */
+function MobileAccount({ open }) {
+  const { user, profile, isStaff } = useAuth();
+  const doSignOut = useSignOut();
+  const tab = open ? 0 : -1;
+  const pill = "inline-flex min-h-[44px] items-center rounded-full border border-ink/20 px-5 text-[0.9375rem] font-semibold hover:border-plum hover:text-plum";
+  if (!user) {
+    return (
+      <div className="mt-8">
+        <p className="eyebrow mb-3">Member account</p>
+        <Link to="/account" tabIndex={tab} className="btn-primary">Sign in or create an account</Link>
+        <p className="mt-2 text-sm text-ink-2">Keep your Bible notes and plans on every device.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-8">
+      <p className="eyebrow mb-3">Member account</p>
+      <div className="flex items-center gap-3">
+        <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-plum font-semibold text-plum-ink">{initialOf(profile, user)}</span>
+        <p className="min-w-0"><span className="block font-semibold">{profile?.display_name || "Signed in"}</span><span className="block truncate text-sm text-ink-2">{user.email}</span></p>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link to="/account" tabIndex={tab} className={pill}>My account</Link>
+        {isStaff && <Link to="/staff" tabIndex={tab} className={pill}>Staff area</Link>}
+        <button type="button" tabIndex={tab} onClick={doSignOut} className={pill}>Sign out</button>
+      </div>
+    </div>
   );
 }
 
@@ -177,6 +211,7 @@ export default function SiteHeader() {
               <PiMagnifyingGlass aria-hidden className="h-5 w-5" />
             </button>
             <ThemeToggle />
+            <div className="hidden sm:block"><AccountMenu light={light} /></div>
             <Link
               to="/give"
               className={`ml-1 hidden min-h-[44px] items-center rounded-full px-5 text-[0.9375rem] font-semibold transition-colors duration-300 sm:inline-flex ${
@@ -237,6 +272,7 @@ export default function SiteHeader() {
               </li>
             ))}
           </ul>
+          {supabaseConfigured && <MobileAccount open={open} />}
           <div className="mt-auto pt-10 text-ink-2">
             <p className="eyebrow mb-3">Every Sunday</p>
             <p className="font-display text-2xl text-ink">Worship Service · 9:30 AM</p>

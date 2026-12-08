@@ -22,7 +22,7 @@ const columns = [
       { label: "Watch a service", to: "/media" },
       { label: "Prayer & care", to: "/prayer" },
       { label: "Give", to: "/give" },
-      ...(supabaseConfigured ? [{ label: "Member sign-in", to: "/account" }] : []),
+      ...(supabaseConfigured ? [{ label: "Sign in / Create account", to: "/account" }] : []),
     ],
   },
 ];
