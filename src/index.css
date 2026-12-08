@@ -172,7 +172,9 @@
   .reveal-armed [data-reveal="image"].is-revealed .img-zoom:hover img { transform: scale(1.035); transition-delay: 0ms; }
 
   /* Route change: soft fade-rise of the page */
-  .page-enter { animation: page-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  /* "backwards", not "both": a held transform would pin every position:fixed child (verse actions,
+     audio player) to this wrapper instead of the screen. */
+  .page-enter { animation: page-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 
   /* ---------- Cinematic landing (first visit in a session) ----------
      0.1s  halo draws · 0.15s crest spins in from depth (3D coin)
@@ -501,3 +503,6 @@
 
 /* Yoruba, Igbo and Hausa scripture: a face that positions stacked tone marks (ọ́, ẹ̀). */
 .reader :is(:lang(yo), :lang(ig), :lang(ha)):not(sup) { font-family: "Noto Serif Variable", Georgia, serif; }
+
+/* Verse being read aloud by the audio player */
+.verse.is-speaking { background-color: rgb(var(--plum) / 0.14); box-shadow: 0 0 0 3px rgb(var(--plum) / 0.14); }
