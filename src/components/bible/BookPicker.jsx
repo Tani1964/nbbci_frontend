@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { PiXBold, PiCaretLeft } from "react-icons/pi";
-import { BOOKS } from "../../data/bibleBooks";
+import { BookGrid } from "./BibleBrowser";
 import { bookById } from "../../lib/bible";
 
 /** Book → chapter picker in a native modal <dialog> (focus trap and Escape built in). */
@@ -8,15 +8,15 @@ export default function BookPicker({ open, onClose, current, onPick }) {
   const dialog = useRef(null);
   const [testament, setTestament] = useState(bookById(current.book)?.t ?? "NT");
   const [book, setBook] = useState(null);
+  const [filter, setFilter] = useState("");
 
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
-    if (open && !d.open) { setBook(null); setTestament(bookById(current.book)?.t ?? "NT"); d.showModal(); }
+    if (open && !d.open) { setBook(null); setFilter(""); setTestament(bookById(current.book)?.t ?? "NT"); d.showModal(); }
     if (!open && d.open) d.close();
   }, [open, current.book]);
 
-  const books = BOOKS.filter((b) => b.t === testament);
   const b = book ? bookById(book) : null;
 
   return (
@@ -51,17 +51,13 @@ export default function BookPicker({ open, onClose, current, onPick }) {
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
           {!b ? (
-            <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3">
-              {books.map((x) => (
-                <li key={x.id}>
-                  <button type="button" onClick={() => (x.chapters === 1 ? onPick({ book: x.id, chapter: 1 }) : setBook(x.id))}
-                    className={`flex min-h-[44px] w-full items-center justify-between rounded-sm px-3 text-left font-display text-lg transition-colors hover:bg-ink/5 ${x.id === current.book ? "bg-plum/10 text-plum" : ""}`}>
-                    {x.name}
-                    <span className="font-sans text-xs text-ink-2">{x.chapters}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <>
+              <label htmlFor="picker-filter" className="sr-only">Find a book</label>
+              <input id="picker-filter" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Find a book…" autoComplete="off"
+                className="field mb-5 !min-h-[44px] rounded-full !py-2" />
+              <BookGrid wide={false} testament={filter ? null : testament} filter={filter} current={current.book}
+                onPick={(x) => (x.chapters === 1 ? onPick({ book: x.id, chapter: 1 }) : setBook(x.id))} />
+            </>
           ) : (
             <>
               <p className="mb-4 font-display text-display-s">{b.name}</p>
