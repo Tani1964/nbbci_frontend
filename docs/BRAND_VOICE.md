@@ -34,7 +34,7 @@ Not: testimonies, history, attendance, achievements, statements of belief, respo
 
 ## Scripture
 
-- **Translation: New King James Version (NKJV)**, matching the church's own materials. The 2026 theme flyer (Psalm 115:14–15) and Dns. Ifegbesan's stated favourite verse (Philippians 1:6) are both NKJV. *Confirm with the church.*
+- **Translation:** the church has **no preferred translation** (confirmed Dec 2026). Short quotations on the site use the **NKJV** for consistency, since the church's own materials (the 2026 theme flyer and a deacon's stated favourite verse) use it. The Bible reader defaults to the **Berean Standard Bible**, a modern, fully open translation that can be shown, compared and saved offline without restriction.
 - Quote exactly; check every verse against the NKJV text before publishing. Label it: "Luke 2:10 (NKJV)".
 - The footer carries the NKJV credit line required by Thomas Nelson's permission terms (quotations up to 500 verses).
 - Quotations that are part of someone's own content, such as the pastor's Acts 26:18 mandate in his biography, stay exactly as given.
@@ -43,7 +43,7 @@ Not: testimonies, history, attendance, achievements, statements of belief, respo
 
 | Avoid | Why | Instead |
 |---|---|---|
-| "Come as you are" (repeatedly) | Cliché through overuse | Say the specific reassurance: "You don't need to know anyone to come." |
+| "Come as you are" more than once per page | It is the church's own welcome (confirmed by the church, Dec 2026), so it is precious; repetition would wear it out | Use it once, where it matters most: the homepage hero and the dress-code answer |
 | "We saved you a seat" | Implies reserved seating | "Your first Sunday, made simple" |
 | "Life-changing", "amazing", "vibrant" (in new copy) | Empty adjectives | A concrete fact |
 | "Partner with us" | Jargon, and transactional | "Give toward the mission in Ikorodu" |
@@ -82,7 +82,7 @@ Frameworks were used only where they fit. Visit follows a light PAS shape (the u
 
 | Where | Before | After | Reason |
 |---|---|---|---|
-| Home hero | "Come as you are. Worship with us this Sunday at 9:30 AM…" | "Sunday worship starts at 9:30 AM, just off Haruna Bus-stop in Ikorodu. You don't need to know anyone to come." | Specific; answers the newcomer's real fear |
+| Home hero | "Come as you are. Worship with us this Sunday at 9:30 AM…" | "Come as you are. Sunday worship starts at 9:30 AM, just off Haruna Bus-stop in Ikorodu, and you don't need to know anyone to come." | Keeps the church's own welcome; adds the specific reassurance |
 | Home, Start here | "Come as you are. See when to arrive…" | "When to arrive, where to go, and how a Sunday morning flows, so nothing about your first visit is a surprise." | Removed repetition; states the benefit |
 | Home, Who we are | The church's long first paragraph | A tightened edit with the same claims | Concision on the homepage; the full text stays on About |
 | Home, rhythm | "Gather with us." | "Prayer and worship, most days of the week." | Generic, so replaced with a fact |

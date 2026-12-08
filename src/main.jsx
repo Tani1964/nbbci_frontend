@@ -5,6 +5,11 @@ import "./index.css";
 import App from "./App.jsx";
 import { ThemeProvider } from "./lib/theme.jsx";
 
+// Offline support and installability (production only, so development stays predictable)
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ThemeProvider>

@@ -7,6 +7,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # production build in dist/
 npm run lint
+npm test         # unit tests (Vitest)
 ```
 
 ## Where things live
@@ -24,7 +25,9 @@ npm run lint
 
 ## Routes
 
-`/` · `/about-us` · `/ministries` · `/events` · `/media` · `/visit` · `/give` · `/prayer` · `/link`
+`/` · `/about-us` · `/ministries` · `/events` · `/media` · `/live` · `/visit` · `/give` · `/prayer` · `/link`
+
+Bible: `/bible` (today) · `/bible/read/:book/:chapter` (reader; `?v=16` jumps to a verse, `?t=KJV` overrides the translation) · `/bible/search?q=` · `/bible/plans` · `/bible/plans/:id` · `/bible/saved`
 
 Redirects: `/home` shows the homepage; `/resources` (old giving page) goes to `/give`; `/about` goes to `/about-us`; `/contact` goes to `/visit#contact`.
 
@@ -52,3 +55,12 @@ The site dresses itself for church seasons automatically, every year (`src/data/
 - **Feature a service** in a season's homepage section: add `season: "christmas"` (or an array such as `["christmas", "newyear"]`) to the item in `programme` in `src/data/church.js`.
 - **Change dates, wording or scripture** in `src/data/seasons.js`.
 - Decorations are SVG/CSS only (no extra downloads); motion is off for visitors who prefer reduced motion.
+
+## Digital ministry features
+
+- **Bible:** reader, search, side-by-side comparison, highlights, notes, bookmarks, collections, history, reading plans, verse of the day. Text comes from the [AO Lab Free Use Bible API](https://bible.helloao.org/) and search from [Bible SuperSearch](https://api.biblesupersearch.com/), both open and key-free. Only public-domain translations are offered (BSB, WEB, KJV, ASV).
+- **Personal data stays on the device:** study data lives in the visitor's browser (localStorage), with backup and restore. Nothing is sent to the church.
+- **Live:** `/live` uses Lagos-time service logic (`src/lib/schedule.js`), the YouTube live embed during services, a countdown otherwise, and calendar reminders.
+- **Offline and installable:** `public/sw.js` and `public/manifest.webmanifest`. The build writes `dist/precache.json` (see `vite.config.js`) so every page works offline after the first visit.
+- **Search:** header search button, "/" or Ctrl/⌘+K.
+- **What's next and what the church must decide:** `docs/PLATFORM_ARCHITECTURE.md`. Honest quality assessment: `docs/SCORECARD.md`.

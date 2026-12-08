@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { PiListBold, PiXBold, PiMoon, PiSun } from "react-icons/pi";
+import { PiListBold, PiXBold, PiMoon, PiSun, PiMagnifyingGlass } from "react-icons/pi";
+
+const SiteSearch = lazy(() => import("./SiteSearch"));
 import { church } from "../data/church";
 import { useTheme } from "../lib/theme";
 import { headerShouldAnimate } from "../lib/intro";
@@ -13,6 +15,7 @@ const NAV = [
   { label: "Ministries", to: "/ministries" },
   { label: "Events", to: "/events" },
   { label: "Media", to: "/media" },
+  { label: "Bible", to: "/bible" },
   { label: "Plan a visit", to: "/visit" },
 ];
 
@@ -37,17 +40,15 @@ function LiveNow({ light }) {
   const live = useLiveService();
   if (!live) return null;
   return (
-    <a
-      href={`${church.youtube}/live`}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      to="/live"
       className={`live-pill mr-1 hidden min-h-[40px] items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors sm:inline-flex ${
         light ? "border-cream/40 text-cream hover:bg-cream hover:text-[rgb(30_20_25)]" : "border-ink/20 text-ink hover:border-ink"
       }`}
     >
       <span className="live-dot" aria-hidden />
-      Live now<span className="sr-only">: {live.title}, watch on YouTube (opens in a new tab)</span>
-    </a>
+      Live now<span className="sr-only">: {live.title}, watch now</span>
+    </Link>
   );
 }
 
@@ -74,6 +75,18 @@ export default function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [cinematic, setCinematic] = useState(headerShouldAnimate);
+  const [searching, setSearching] = useState(false);
+  // "/" or Ctrl/⌘+K opens search from anywhere (except while typing)
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !e.target.closest("input, textarea, select, [contenteditable]"))) {
+        e.preventDefault();
+        setSearching(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   useEffect(() => {
     const off = () => setCinematic(false);
     window.addEventListener("nbbc-intro-skip", off);
@@ -159,6 +172,10 @@ export default function SiteHeader() {
 
           <div className={`flex items-center gap-1 ${light ? "text-cream" : "text-ink"}`}>
             <LiveNow light={light} />
+            <button type="button" onClick={() => setSearching(true)} aria-label="Search the site" title="Search (/)"
+              className="grid h-11 w-11 place-items-center rounded-full transition-colors duration-300 hover:bg-black/5 dark:hover:bg-white/10">
+              <PiMagnifyingGlass aria-hidden className="h-5 w-5" />
+            </button>
             <ThemeToggle />
             <Link
               to="/give"
@@ -182,6 +199,12 @@ export default function SiteHeader() {
           </div>
         </div>
       </header>
+
+      {searching && (
+        <Suspense fallback={null}>
+          <SiteSearch onClose={() => setSearching(false)} />
+        </Suspense>
+      )}
 
       {/* Mobile menu */}
       <div

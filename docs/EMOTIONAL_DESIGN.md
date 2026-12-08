@@ -149,7 +149,7 @@ Score each dimension 1–5 against the questions below. The "Expert review" colu
 Do **not** invent these. Each would measurably strengthen trust, belonging or connection.
 
 1. **Newcomer practicalities:**
-   - dress (is anything expected?)
+   - ~~dress~~: answered by the church. There is no dress code: "Come as you are." Now shown on the Visit page.
    - parking
    - languages used in service (English or Yoruba?)
    - accessibility of the auditorium
@@ -164,7 +164,7 @@ Do **not** invent these. Each would measurably strengthen trust, belonging or co
    - higher-resolution originals of the Facebook photos
    - the building's exterior and entrance
    - Children Church in action, with consent
-9. **Bible translation:** confirm NKJV as the church's preferred translation.
+9. ~~Bible translation~~: answered by the church. There is no preferred translation. Quotations use the NKJV for consistency; the Bible reader defaults to the open Berean Standard Bible.
 
 ---
 

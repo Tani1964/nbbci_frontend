@@ -70,3 +70,63 @@ export function downloadSundayIcs() {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/**
+ * The next streamed service as an absolute time, wherever the visitor is.
+ * Returns { service, start: Date, live } — live = currently streaming.
+ */
+export function nextStream(now = new Date()) {
+  const live = liveService(now);
+  const { dow, min } = lagosNow(now);
+  let best = null;
+  for (const w of weekly.filter((x) => x.streamed)) {
+    const s = toMin(w.start);
+    let days = (w.dow - dow + 7) % 7;
+    if (days === 0 && min >= s) days = 7;
+    const mins = days * 1440 + s - min;
+    if (!best || mins < best.mins) best = { service: w, mins };
+  }
+  const start = new Date(now.getTime() - now.getSeconds() * 1000 - now.getMilliseconds() + best.mins * 60000);
+  return { service: live ?? best.service, start, live: !!live };
+}
+
+/** "2 days, 4 hours" / "3 hours, 12 minutes" / "12 minutes". */
+export function untilText(ms) {
+  const m = Math.max(0, Math.round(ms / 60000));
+  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+  const part = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  if (d) return h ? `${part(d, "day")}, ${part(h, "hour")}` : part(d, "day");
+  if (h) return mm ? `${part(h, "hour")}, ${part(mm, "minute")}` : part(h, "hour");
+  return m <= 0 ? "now" : part(mm, "minute");
+}
+
+/** Calendar file with both weekly streamed services, so online viewers get reminders. */
+export function streamsIcs() {
+  const pad = (n) => String(n).padStart(2, "0");
+  const hm = (t) => t.replace(":", "") + "00";
+  const byday = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const events = weekly.filter((w) => w.streamed).map((w) => {
+    const d = new Date();
+    d.setDate(d.getDate() + ((w.dow - d.getDay() + 7) % 7));
+    const day = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+    return [
+      "BEGIN:VEVENT", `UID:stream-${w.dow}-${day}@nbbcil.org`, `DTSTAMP:${stamp}`,
+      `DTSTART;TZID=Africa/Lagos:${day}T${hm(w.start)}`, `DTEND;TZID=Africa/Lagos:${day}T${hm(w.end)}`,
+      `RRULE:FREQ=WEEKLY;BYDAY=${byday[w.dow]}`, `SUMMARY:${w.title} (live) · ${church.shortName}`,
+      `URL:${church.site}/live`, `DESCRIPTION:Watch live at ${church.site}/live`,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Service starts in 10 minutes", "TRIGGER:-PT10M", "END:VALARM",
+      "END:VEVENT",
+    ];
+  });
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//New Birth Baptist Church Ikorodu//Website//EN",
+    "BEGIN:VTIMEZONE", "TZID:Africa/Lagos", "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0100", "TZNAME:WAT", "END:STANDARD", "END:VTIMEZONE",
+    ...events.flat(), "END:VCALENDAR"].join("\r\n");
+}
+
+export function downloadIcs(text, filename) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: filename });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
