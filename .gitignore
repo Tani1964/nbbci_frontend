@@ -25,3 +25,4 @@ dist-ssr
 
 # Original photo exports (optimised copies live in public/assets/church)
 nbbci_images/
+dist-local

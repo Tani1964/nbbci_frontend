@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { PiYoutubeLogo, PiFacebookLogo, PiInstagramLogo, PiBroadcast } from "react-icons/pi";
 import { church, socials, weekly } from "../data/church";
+import { supabaseConfigured } from "../lib/supabase";
 
 const icons = { youtube: PiYoutubeLogo, facebook: PiFacebookLogo, instagram: PiInstagramLogo, radio: PiBroadcast };
 
@@ -21,6 +22,7 @@ const columns = [
       { label: "Watch a service", to: "/media" },
       { label: "Prayer & care", to: "/prayer" },
       { label: "Give", to: "/give" },
+      ...(supabaseConfigured ? [{ label: "Member sign-in", to: "/account" }] : []),
     ],
   },
 ];

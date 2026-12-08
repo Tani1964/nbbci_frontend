@@ -16,6 +16,8 @@ const Prayer = lazy(() => import("./pages/Prayer"));
 const Links = lazy(() => import("./pages/Links"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Live = lazy(() => import("./pages/Live"));
+const Account = lazy(() => import("./pages/Account"));
+const Staff = lazy(() => import("./pages/Staff"));
 const BibleHome = lazy(() => import("./pages/bible/BibleHome"));
 const ReadRedirect = lazy(() => import("./pages/bible/BibleHome").then((m) => ({ default: m.ReadRedirect })));
 const Reader = lazy(() => import("./pages/bible/Reader"));
@@ -97,6 +99,8 @@ function Main() {
           <Route path="/prayer" element={<Prayer />} />
           <Route path="/link" element={<Links />} />
           <Route path="/live" element={<Live />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="/staff" element={<Staff />} />
           <Route path="/bible" element={<BibleHome />} />
           <Route path="/bible/read" element={<ReadRedirect />} />
           <Route path="/bible/read/:book/:chapter" element={<Reader />} />

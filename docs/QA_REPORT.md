@@ -152,3 +152,47 @@ Fonts (150 KB) are now the largest item.
 \* After fixes. The reader first scored 97: each verse's screen-reader label didn't match its visible text, and the footnote markers were under 24px. Both were fixed, and the result re-measured at 100 for the reader, Psalm 23 and Live (desktop preset).
 
 **Known limits:** Bible pages on mobile score 84 (LCP about 4.2s in simulation) because chapter text is fetched after the app code loads. The fix is prerendering, or starting the chapter request in parallel; see `SCORECARD.md`.
+
+
+---
+
+## 7. Community features (Supabase), December 2026
+
+**Database security tests:** 42 pgTAP tests, all passing (`npx supabase test db`), against a local Supabase (Postgres 17). They act as real `anon` and `authenticated` roles with JWT subjects for a visitor, two members, a moderator and an admin, and cover:
+- **Prayer requests:**
+  - forced defaults: pending status, zero count, 90-day retention, ownership
+  - wall posts rejected without consent
+  - visitors can't read anything back; members can't see others' requests or moderate
+  - moderators can approve but can't edit someone's words
+  - the public view exposes no contact column
+  - "I'm praying" counts once per device, and private requests can't be reached through it
+- **Audit log:** approvals are audited with the actor; only admins can read the log.
+- **Registrations:**
+  - consent and contact are required, and status is forced to `new`
+  - visitors can't read them; members see only their own; staff see all
+  - staff can change status only, not personal details
+- **Study sync:** a member's study data is isolated from everyone else's.
+- **Roles:** members can't promote themselves; only admins can change roles; the last admin can't demote themselves.
+- **Account deletion:** removes the member's data.
+
+**Browser end-to-end** (two separate browsers: a visitor and a staff member):
+
+| Step | Result |
+|---|---|
+| Visitor: wall request without consent shows a clear message; nothing is saved | pass |
+| Visitor: wall request with consent and private request with follow-up; confirmation copy matches the choice | pass |
+| Public wall is empty before moderation | pass |
+| Visitor: RSVP for Christmas Carol (party of 3) | pass |
+| Staff: sign-in by emailed link (read from the local test inbox), redirected to /account, signed in | pass |
+| Dashboard counts (1 wall, 1 private, 1 follow-up, 1 registration); Publish; "Prayed for"; follow-up contact visible to staff | pass |
+| Registrations "1 registrations · 3 people expected"; Team list; audit log entries for approve and answer | pass |
+| Visitor sees the approved post; "I'm praying" changes to "You prayed" and the count increments | pass (verified in a fresh browser; the first scripted attempt was a test bug) |
+| Private request never appears publicly | pass |
+| Member highlight syncs to `study_data` | pass |
+| Console errors | none |
+
+**Unit tests:** 37, including 4 for the study-merge logic (no data lost from either side; predictable conflict rules).
+
+**Layout:** /prayer, /account, /staff, /visit and /events at 1440, 390 and 320px: no overflow, one `h1`, no console errors.
+
+**Inert without keys:** a production build without Supabase variables shows the email prayer form, no wall, no RSVP and no sign-in link, makes no Supabase requests, and embeds no local URLs.

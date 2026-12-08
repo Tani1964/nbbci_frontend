@@ -82,10 +82,10 @@ export const programme = {
     { start: "2026-12-13", end: "2026-12-19", title: "Unveil 2027", detail: "Theme: In Jesus' Name (Acts 3:16).", time: "5:30 PM (Mon–Fri) · 12:00 Noon (Sat)" },
     { start: "2026-12-13", title: "Home Fellowship", detail: "Also on 27 December.", time: "5:30 PM", place: "Designated centres" },
     { start: "2026-12-19", title: "Sunday School Preparatory Class", detail: "Second session this month.", time: "10:00 AM" },
-    { start: "2026-12-20", title: "Christmas Carol", detail: "Theme: Emmanuel (Matthew 1:23).", time: "5:00 PM", season: "christmas" },
-    { start: "2026-12-25", title: "Christmas Service", time: "8:30 AM", season: "christmas" },
+    { start: "2026-12-20", title: "Christmas Carol", detail: "Theme: Emmanuel (Matthew 1:23).", time: "5:00 PM", season: "christmas" , rsvp: true },
+    { start: "2026-12-25", title: "Christmas Service", time: "8:30 AM", season: "christmas" , rsvp: true },
     { start: "2026-12-27", title: "Home Fellowship", detail: "Second meeting this month.", time: "5:30 PM", place: "Designated centres" },
-    { start: "2026-12-31", title: "Crossover Service", time: "9:00 PM", season: ["christmas", "newyear"] },
+    { start: "2026-12-31", title: "Crossover Service", time: "9:00 PM", season: ["christmas", "newyear"] , rsvp: true },
     // Bulletin says "Peniel 2028" with January 2027 dates. CONFIRM the year in the title.
     { start: "2027-01-04", end: "2027-01-24", title: "Peniel", detail: "21 days of fasting and prayer to begin the new year.", time: "As scheduled", season: "newyear" },
   ],

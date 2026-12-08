@@ -4,6 +4,7 @@ import "./fonts.css";
 import "./index.css";
 import App from "./App.jsx";
 import { ThemeProvider } from "./lib/theme.jsx";
+import { AuthProvider } from "./lib/auth.jsx";
 
 // Offline support and installability (production only, so development stays predictable)
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
@@ -13,7 +14,9 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ThemeProvider>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </ThemeProvider>
   </StrictMode>
 );

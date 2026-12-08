@@ -8,6 +8,7 @@ npm run dev      # http://localhost:5173
 npm run build    # production build in dist/
 npm run lint
 npm test         # unit tests (Vitest)
+npx supabase test db   # database security tests (needs `npx supabase start`)
 ```
 
 ## Where things live
@@ -64,3 +65,14 @@ The site dresses itself for church seasons automatically, every year (`src/data/
 - **Offline and installable:** `public/sw.js` and `public/manifest.webmanifest`. The build writes `dist/precache.json` (see `vite.config.js`) so every page works offline after the first visit.
 - **Search:** header search button, "/" or Ctrl/⌘+K.
 - **What's next and what the church must decide:** `docs/PLATFORM_ARCHITECTURE.md`. Honest quality assessment: `docs/SCORECARD.md`.
+
+## Community features (database)
+
+The prayer wall, event registration and RSVPs, member accounts (Bible study sync) and the staff dashboard (`/staff`) use **Supabase**. They switch on only when these environment variables are set in Netlify:
+
+```
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...   # the public anon key; never the service_role key
+```
+
+Without them, the site behaves exactly as before. Schema, security rules and tests are in `supabase/`. **Setup steps for the church: `docs/SUPABASE_SETUP.md`.**

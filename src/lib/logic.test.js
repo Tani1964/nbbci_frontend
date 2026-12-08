@@ -159,3 +159,48 @@ describe("seasons", () => {
     expect(getActiveSeason(new Date("2027-01-02T12:00")).title.join("")).toBe("Crossing over into 2027.");
   });
 });
+
+import { mergeStudy } from "./syncMerge.js";
+describe("study sync merge", () => {
+  const local = {
+    highlights: { "JHN.3.16": "gold", "PSA.23.1": "rose" },
+    notes: { "JHN.3.16": { text: "newer local", at: "2026-12-08T10:00:00Z" }, "ROM.8.28": { text: "local only", at: "2026-12-01T00:00:00Z" } },
+    bookmarks: [{ key: "PSA.23.4", at: "2026-12-05T00:00:00Z" }],
+    collections: [{ id: "a", name: "Comfort", keys: ["PSA.23.1"] }],
+    history: [{ t: "BSB", b: "JHN", c: 3, at: "2026-12-08T09:00:00Z" }],
+    plans: { "nt-90": { start: "2026-12-05", done: [0, 1] } },
+    settings: { theme: "night" },
+  };
+  const remote = {
+    highlights: { "JHN.3.16": "sky", "GEN.1.1": "sage" },
+    notes: { "JHN.3.16": { text: "older remote", at: "2026-11-01T00:00:00Z" }, "PHP.4.6": { text: "remote only", at: "2026-11-02T00:00:00Z" } },
+    bookmarks: [{ key: "PSA.23.4", at: "2026-11-30T00:00:00Z" }, { key: "MAT.11.28", at: "2026-11-29T00:00:00Z" }],
+    collections: [{ id: "b", name: "comfort ", keys: ["ISA.40.31"] }],
+    history: [{ t: "BSB", b: "JHN", c: 3, at: "2026-12-01T00:00:00Z" }, { t: "BSB", b: "GEN", c: 1, at: "2026-11-20T00:00:00Z" }],
+    plans: { "nt-90": { start: "2026-12-01", done: [1, 2] }, "hope-14": { start: "2026-11-01", done: [0] } },
+    settings: { theme: "paper" },
+  };
+  const m = mergeStudy(local, remote);
+  it("never drops data from either side", () => {
+    expect(Object.keys(m.highlights).sort()).toEqual(["GEN.1.1", "JHN.3.16", "PSA.23.1"]);
+    expect(Object.keys(m.notes).sort()).toEqual(["JHN.3.16", "PHP.4.6", "ROM.8.28"]);
+    expect(m.bookmarks.map((b) => b.key).sort()).toEqual(["MAT.11.28", "PSA.23.4"]);
+    expect(Object.keys(m.plans).sort()).toEqual(["hope-14", "nt-90"]);
+  });
+  it("resolves conflicts predictably", () => {
+    expect(m.highlights["JHN.3.16"]).toBe("gold"); // this device wins
+    expect(m.notes["JHN.3.16"].text).toBe("newer local"); // newest note wins
+    expect(m.bookmarks.find((b) => b.key === "PSA.23.4").at).toBe("2026-11-30T00:00:00Z"); // earliest kept
+    expect(m.plans["nt-90"]).toEqual({ start: "2026-12-01", done: [0, 1, 2] });
+    expect(m.settings.theme).toBe("night");
+  });
+  it("joins same-named collections and de-duplicates history", () => {
+    expect(m.collections).toHaveLength(1);
+    expect(m.collections[0].keys.sort()).toEqual(["ISA.40.31", "PSA.23.1"]);
+    expect(m.history.map((h) => h.b + h.c)).toEqual(["JHN3", "GEN1"]);
+    expect(m.history[0].at).toBe("2026-12-08T09:00:00Z");
+  });
+  it("handles a first sync with nothing remote", () => {
+    expect(mergeStudy(local, null)).toBe(local);
+  });
+});

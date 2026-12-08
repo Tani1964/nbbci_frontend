@@ -94,7 +94,22 @@ Both are content gaps the church should fill (§6), not things to fabricate.
 
 ---
 
-## 4. Phase 2 and 3 design (ready to build when the church decides)
+## 4. Phase 2: built (December 2026), waiting for the church's Supabase project
+
+**Built:**
+- the prayer wall (consented, moderated, "I'm praying" counted once per device)
+- private requests with optional pastoral follow-up
+- event RSVPs and first-visit registration
+- member accounts by emailed link, with Bible-study sync across devices
+- the staff dashboard (`/staff`): moderation, follow-up, registrations with CSV export, team roles, audit log
+
+**Verified:** 42 database security tests (pgTAP) and a full browser end-to-end run against a local Supabase.
+
+**Still needed:** the church's own project and keys. Setup steps are in `SUPABASE_SETUP.md`. Online giving (§4.3) is still pending a Paystack account.
+
+The original design notes follow.
+
+## 4a. Original Phase 2 and 3 design
 
 ### 4.1 Recommended stack
 | Need | Recommendation | Why |
