@@ -12,7 +12,7 @@ export default function Ministries() {
     <>
       <PageHeader
         eyebrow="Ministries"
-        title={<>A place to <em>grow</em> and serve.</>}
+        title={<>Discover, develop and <em>deploy</em> your gifts.</>}
         lede={`Six ministry families and ${total} teams, each one a place to grow in faith and serve God's people.`}
       />
 

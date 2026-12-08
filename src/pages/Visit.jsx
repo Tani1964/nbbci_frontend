@@ -1,6 +1,8 @@
 import { church } from "../data/church";
 import { usePageMeta, useReveal } from "../lib/hooks";
 import { ButtonLink, PageHeader, Picture, SectionHeading } from "../components/ui";
+import { downloadSundayIcs } from "../lib/schedule";
+import { PiCalendarPlus } from "react-icons/pi";
 import { FindUs, SundayTimeline, WeeklyRhythm } from "../components/sections";
 import { ContactForm } from "../components/forms";
 
@@ -17,7 +19,7 @@ export default function Visit() {
 
   return (
     <>
-      <PageHeader eyebrow="Plan your visit" title={<>We saved you <em>a seat</em>.</>} lede="Everything you need for your first Sunday at New Birth: when to come, where to find us, and what to expect." />
+      <PageHeader eyebrow="Plan your visit" title={<>Your first Sunday, <em>made simple</em>.</>} lede="When to come, where to find us, and what happens when you arrive." />
 
       <section aria-labelledby="times-title" className="pb-section">
         <div className="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -31,15 +33,21 @@ export default function Visit() {
             <SundayTimeline />
             <div className="mt-6 flex flex-wrap gap-3" data-reveal>
               <ButtonLink to="#find-us">Get directions</ButtonLink>
+              <button type="button" onClick={downloadSundayIcs} className="btn-outline">
+                <PiCalendarPlus aria-hidden className="h-5 w-5" /> Add Sundays to my calendar
+              </button>
               <ButtonLink to="/media" variant="outline">Watch online</ButtonLink>
             </div>
+            <p className="mt-4 text-sm text-ink-2" data-reveal>
+              All times are Lagos time (WAT, UTC+1). Joining online from abroad? Your calendar will convert the time for you.
+            </p>
           </div>
         </div>
       </section>
 
       <section aria-labelledby="expect-title" className="bg-aubergine py-section text-cream">
         <div className="container-site">
-          <SectionHeading tone="light" eyebrow="What to expect" title={<span id="expect-title">A warm welcome, and room to simply be.</span>} />
+          <SectionHeading tone="light" eyebrow="What to expect" title={<span id="expect-title">Good to know before you come.</span>} />
           <dl className="mt-14 grid gap-x-12 border-t border-cream/20 md:grid-cols-2">
             {expectations.map((e, i) => (
               <div key={e.title} className="border-b border-cream/20 py-8" data-reveal style={{ "--reveal-delay": `${(i % 2) * 90}ms` }}>
@@ -70,7 +78,7 @@ export default function Visit() {
       <section id="contact" aria-labelledby="contact-title" className="bg-paper-2 py-section">
         <div className="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <SectionHeading eyebrow="Contact" title={<span id="contact-title">Let’s talk.</span>} lede="Have a question or need more information? Send us a message and we will get back to you as soon as possible." />
+            <SectionHeading eyebrow="Contact" title={<span id="contact-title">Let’s talk.</span>} lede="Ask us anything about visiting, joining or serving, and we’ll reply by email." />
           </div>
           <div className="lg:col-span-7" data-reveal>
             <ContactForm />

@@ -6,6 +6,7 @@ import { useTheme } from "../lib/theme";
 import { headerShouldAnimate } from "../lib/intro";
 import { useSeason } from "../lib/season";
 import { SantaHat } from "./festive";
+import { useLiveService } from "../lib/useSchedule";
 
 const NAV = [
   { label: "About", to: "/about-us" },
@@ -28,6 +29,25 @@ function ThemeToggle({ className = "" }) {
     >
       {dark ? <PiSun aria-hidden className="h-5 w-5" /> : <PiMoon aria-hidden className="h-5 w-5" />}
     </button>
+  );
+}
+
+/** Shown only while the Sunday or Midweek service is streaming (Lagos time). */
+function LiveNow({ light }) {
+  const live = useLiveService();
+  if (!live) return null;
+  return (
+    <a
+      href={`${church.youtube}/live`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`live-pill mr-1 hidden min-h-[40px] items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors sm:inline-flex ${
+        light ? "border-cream/40 text-cream hover:bg-cream hover:text-[rgb(30_20_25)]" : "border-ink/20 text-ink hover:border-ink"
+      }`}
+    >
+      <span className="live-dot" aria-hidden />
+      Live now<span className="sr-only">: {live.title}, watch on YouTube (opens in a new tab)</span>
+    </a>
   );
 }
 
@@ -138,6 +158,7 @@ export default function SiteHeader() {
           </nav>
 
           <div className={`flex items-center gap-1 ${light ? "text-cream" : "text-ink"}`}>
+            <LiveNow light={light} />
             <ThemeToggle />
             <Link
               to="/give"

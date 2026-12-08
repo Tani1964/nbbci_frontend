@@ -412,3 +412,35 @@
 }
 @keyframes rays-in { from { opacity: 0; } to { opacity: 0.2; } }
 @keyframes rays-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+/* Live-now indicator */
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #e0464f; box-shadow: 0 0 0 0 rgba(224, 70, 79, 0.6); }
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot { animation: live-pulse 1.8s ease-out infinite; }
+}
+@keyframes live-pulse { 0% { box-shadow: 0 0 0 0 rgba(224, 70, 79, 0.55); } 100% { box-shadow: 0 0 0 9px rgba(224, 70, 79, 0); } }
+
+/* Start-here paths: whole column is the target; a quiet tint and the arrow lead the eye */
+.path { transition: background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.path:hover, .path:focus-within { background-color: rgb(var(--ink) / 0.03); }
+.path:hover .link-arrow svg, .path:focus-within .link-arrow svg { transform: translateX(4px); }
+
+/* About: W.M.I.T.E. told one line at a time (wide screens only) */
+@media (min-width: 1024px) {
+  .mission-line { opacity: 0.28; transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  .mission-line.is-active { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mission-letter { animation: letter-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@keyframes letter-in { from { opacity: 0; transform: translateY(0.12em) scale(0.96); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Route loading: invisible for fast loads, a breathing crest for slow ones */
+.page-loading img { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .page-loading img { animation: fade-in 0.4s ease 0.3s forwards, breathe 2.4s ease-in-out 0.7s infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-loading img { opacity: 0.8; }
+}
+@keyframes breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.92); opacity: 0.7; } }

@@ -59,7 +59,7 @@ export default function Events() {
 
   return (
     <>
-      <PageHeader eyebrow="Events" title={<>What’s <em>happening</em>.</>} lede="Our week has a steady rhythm of worship and prayer, with special programmes announced each month." />
+      <PageHeader eyebrow="Events" title={<>What&rsquo;s on at <em>New Birth</em>.</>} lede="Our week has a steady rhythm of worship and prayer, with special programmes announced each month." />
 
       <section aria-labelledby="weekly-title" className="pb-section">
         <div className="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">
