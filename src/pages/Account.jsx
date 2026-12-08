@@ -6,6 +6,7 @@ import { friendlyError, supabaseConfigured } from "../lib/supabase";
 import { usePageMeta } from "../lib/hooks";
 import { PageHeader } from "../components/ui";
 import { toast } from "../components/Toast";
+import { useSignOut } from "../components/AccountMenu";
 
 function SignIn() {
   const { signIn } = useAuth();
@@ -30,13 +31,32 @@ function SignIn() {
     );
   }
   return (
-    <form onSubmit={submit} className="max-w-md">
-      <label htmlFor="acc-email" className="field-label">Email address</label>
-      <input id="acc-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
-      <p className="mt-2 text-sm text-ink-2">No password. We&rsquo;ll email you a link that signs you in.</p>
-      {state.error && <p role="alert" className="mt-3 text-sm font-semibold text-[#b42318] dark:text-[#ff9b8f]">{state.error}</p>}
-      <button type="submit" disabled={state.status === "sending"} className="btn-primary mt-6">{state.status === "sending" ? "Sending…" : "Email me a sign-in link"}</button>
-    </form>
+    <div className="grid gap-14 lg:grid-cols-12">
+      <form onSubmit={submit} className="max-w-md lg:col-span-6">
+        <h2 className="font-display text-display-s">Sign in or create an account</h2>
+        <p className="mt-2 text-ink-2"><strong className="text-ink">New here?</strong> Use this same form. There&rsquo;s nothing separate to register: your account is created the first time you sign in.</p>
+        <label htmlFor="acc-email" className="field-label mt-6">Your email address</label>
+        <input id="acc-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
+        {state.error && <p role="alert" className="mt-3 text-sm font-semibold text-[#b42318] dark:text-[#ff9b8f]">{state.error}</p>}
+        <button type="submit" disabled={state.status === "sending"} className="btn-primary mt-6">{state.status === "sending" ? "Sending…" : "Email me a sign-in link"}</button>
+      </form>
+      <div className="lg:col-span-6">
+        <h2 className="eyebrow mb-4">How it works</h2>
+        <ol className="grid gap-5">
+          {[
+            ["Enter your email", "The same steps whether it's your first time or you're coming back."],
+            ["Open the email we send you", "It comes from New Birth and contains a sign-in link. Check spam if it doesn't arrive within a few minutes."],
+            ["Tap the link", "You're signed in on that device. No password to create or remember."],
+          ].map(([t, d], i) => (
+            <li key={t} className="flex gap-4">
+              <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-plum font-semibold text-plum">{i + 1}</span>
+              <span><span className="block font-semibold">{t}</span><span className="block text-sm text-ink-2">{d}</span></span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-8 text-sm text-ink-2">To sign out later, use <strong className="text-ink">Sign out</strong> on this page, or tap your initial at the top of any page.</p>
+      </div>
+    </div>
   );
 }
 
@@ -50,6 +70,7 @@ function SyncBadge() {
 
 function Signedin() {
   const { user, profile, isStaff, signOut, client, refreshProfile } = useAuth();
+  const doSignOut = useSignOut();
   const [name, setName] = useState(profile?.display_name ?? "");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
@@ -70,7 +91,10 @@ function Signedin() {
     <div className="grid gap-14 lg:grid-cols-12">
       <div className="space-y-10 lg:col-span-7">
         <div>
-          <p className="flex items-center gap-2 font-semibold"><PiCheckCircle aria-hidden className="h-5 w-5 text-plum" /> Signed in as {user.email}</p>
+          <div className="flex flex-wrap items-center justify-between gap-4 border hairline p-5">
+            <p className="flex min-w-0 items-center gap-2 font-semibold"><PiCheckCircle aria-hidden className="h-5 w-5 shrink-0 text-plum" /> <span className="min-w-0 break-words">Signed in as {user.email}</span></p>
+            <button type="button" onClick={doSignOut} className="btn-outline shrink-0">Sign out</button>
+          </div>
           <div className="mt-2"><SyncBadge /></div>
           <p className="mt-4 max-w-prose text-ink-2">Your highlights, notes, bookmarks, collections and reading plans now follow you to any device where you sign in. <Link to="/bible/saved" className="font-semibold text-plum underline underline-offset-4">See My Bible</Link>.</p>
         </div>
@@ -87,7 +111,6 @@ function Signedin() {
             <Link to="/staff" className="link-arrow mt-2">Open the staff area</Link>
           </div>
         )}
-        <button type="button" onClick={signOut} className="btn-outline">Sign out</button>
       </div>
       <div className="lg:col-span-5">
         <div className="border hairline p-6">
@@ -104,11 +127,11 @@ function Signedin() {
 
 export default function Account() {
   usePageMeta({ title: "Your account", description: "Sign in to sync your Bible highlights, notes and reading plans across devices.", path: "/account" });
-  const { ready, loading, user, start } = useAuth();
+  const { ready, loading, user, profile, start } = useAuth();
   useEffect(() => { start(); }, [start]);
   return (
     <>
-      <PageHeader eyebrow="Account" title={user ? <>Welcome <em>back</em>.</> : <>Keep your study <em>with you</em>.</>}
+      <PageHeader eyebrow="Member account" title={user ? <>Welcome{profile?.display_name ? `, ${profile.display_name.split(" ")[0]}` : ""}<em>.</em></> : <>Keep your study <em>with you</em>.</>}
         lede={user ? "Manage your sign-in and synced Bible study." : "Everything on this site works without an account. Sign in only if you'd like your Bible highlights, notes and plans on all your devices."} />
       <section className="container-site pb-section">
         {!supabaseConfigured ? (
