@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PiArrowRight, PiPlayFill } from "react-icons/pi";
 import { about, church, pastor, programme, sundayFlow, yearTheme } from "../data/church";
@@ -11,6 +11,8 @@ import { useNextGathering } from "../lib/useSchedule";
 import { BethlehemStar, ChristmasLights, Confetti, DawnRays, Fireworks, SantaHat, SeasonEmblem, Starlight, useBurstOnView } from "../components/festive";
 import { ArrowLink, ButtonLink, Photo, Picture, Scripture, SectionHeading } from "../components/ui";
 import { FindUs, SundayTimeline, WeeklyRhythm } from "../components/sections";
+
+const HomeBible = lazy(() => import("../components/bible/HomeBible"));
 
 const memberPortraits = Array.from({ length: 13 }, (_, i) => `/assets/church/congregation/member-portrait-${String(i + 1).padStart(2, "0")}.webp`);
 const newer = [
@@ -149,7 +151,7 @@ function Hero({ season }) {
           ))}
         </h1>
         <p className="hero-fade mt-8 max-w-md text-lede text-cream/85 md:mt-10" style={{ "--d": "3.9s" }}>
-          Sunday worship starts at 9:30 AM, just off Haruna Bus-stop in Ikorodu. You don’t need to know anyone to come.
+          Come as you are. Sunday worship starts at 9:30 AM, just off Haruna Bus-stop in Ikorodu, and you don’t need to know anyone to come.
         </p>
         <div className="hero-fade mt-8 flex flex-wrap items-center gap-3" style={{ "--d": "4.05s" }}>
           <ButtonLink to="/visit" variant="light">
@@ -247,9 +249,7 @@ function NextGathering() {
           <span className="live-dot mr-2 inline-block align-middle" aria-hidden />
           <span className="font-semibold text-cream">{next.title} is happening now.</span>{" "}
           {next.streamed && (
-            <a href={`${church.youtube}/live`} target="_blank" rel="noopener noreferrer" className="underline decoration-cream/40 underline-offset-4 hover:decoration-cream">
-              Watch live<span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            <Link to="/live" className="underline decoration-cream/40 underline-offset-4 hover:decoration-cream">Watch live</Link>
           )}
         </>
       ) : (
@@ -594,6 +594,9 @@ export default function Home() {
       <FirstSunday />
       <ThisIsNBBC />
       <Rhythm />
+      <Suspense fallback={<div className="min-h-[28rem] border-t hairline" aria-hidden />}>
+        <HomeBible />
+      </Suspense>
       <LatestService />
       <MinistriesIndex />
       <GiveAndPray />

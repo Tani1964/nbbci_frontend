@@ -118,3 +118,37 @@ Fonts (150 KB) are now the largest item.
 - `robots.txt` and `sitemap.xml`.
 - A `<noscript>` fallback with service time and phone number.
 - The canonical domain is set to `https://www.nbbcil.org` (printed on church flyers). **Confirm this before deploy.**
+
+
+---
+
+## 6. Digital ministry release (December 2026)
+
+**Unit tests:** `npm test` runs 33 Vitest tests, all passing. They cover the canon (66 books, 1,189 chapters), reference parsing (abbreviations, ranges, Roman numerals, rejecting impossible or ambiguous input), chapter navigation across books, chapter normalisation, reading plans (every chapter exactly once, progress, streaks, milestones), the daily verse, Lagos-time live and next-gathering logic, countdowns, calendar files (escaping; only what the bulletin states), Easter dates and season switching.
+
+**End-to-end tests (headless Chrome, scripted):**
+
+| Flow | Result |
+|---|---|
+| Psalm 23: headings and poetry typeset with hanging verse numbers; footnotes attached to lines | pass (after fixing numbers and markers on their own lines) |
+| Select a verse, then highlight, bookmark, note and collection; persists across reload; shown in My Bible | pass |
+| Sepia theme; KJV side-by-side comparison; ArrowRight goes to the next chapter; `?v=16` scrolls to and flashes the verse; words of Jesus marked | pass |
+| Search "love one another" (20 results, terms highlighted); "heavy laden" in the WEB shows the empty state suggesting other translations; "1 cor 13" offers a jump | pass (after treating SuperSearch's HTTP 400 "no results" as empty, not an error) |
+| Plan: start, tick day 1; progress and "Up next" update | pass |
+| Live: frozen clock at Sunday 10:00 Lagos shows "Worship Service is live." with the live embed; otherwise a countdown ("Starts in 1 day, 4 hours") with Lagos and local time | pass |
+| Site search: Ctrl/⌘+K opens with focus; "choir" finds the rehearsal; "rom 8:28" + Enter opens Romans 8 at verse 28 | pass |
+| **True offline** (page *and* service worker network cut): pages never visited open; a previously read chapter opens; an unread chapter shows a clear offline message | pass (after adding the precache manifest and an error boundary; the first test was invalid because only the page was offline) |
+
+**Responsive sweep:** 17 routes (including all Bible and Live pages) at 1440, 768, 390 and 320px. **68 of 68 clean:** no overflow, one `h1` each, no console errors. One issue was found visually and fixed: on phones, the Live page's countdown was clipped by the 16:9 panel.
+
+**Lighthouse (simulated):**
+
+| Page | Mobile perf | Desktop perf | A11y | Best practices | SEO |
+|---|---|---|---|---|---|
+| Bible home | 84 | 97 | 100 | 100 | 100 |
+| Reader (John 3) | 84 | 97 | 100* | 100 | 100 |
+| Live | – | – | 100* | 100 | – |
+
+\* After fixes. The reader first scored 97: each verse's screen-reader label didn't match its visible text, and the footnote markers were under 24px. Both were fixed, and the result re-measured at 100 for the reader, Psalm 23 and Live (desktop preset).
+
+**Known limits:** Bible pages on mobile score 84 (LCP about 4.2s in simulation) because chapter text is fetched after the app code loads. The fix is prerendering, or starting the chapter request in parallel; see `SCORECARD.md`.

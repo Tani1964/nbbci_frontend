@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Component, lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import Home from "./pages/Home";
+import { Toaster } from "./components/Toast";
 
 // Interior pages are split so the homepage ships the least JavaScript.
 const About = lazy(() => import("./pages/About"));
@@ -14,6 +15,40 @@ const Give = lazy(() => import("./pages/Give"));
 const Prayer = lazy(() => import("./pages/Prayer"));
 const Links = lazy(() => import("./pages/Links"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Live = lazy(() => import("./pages/Live"));
+const BibleHome = lazy(() => import("./pages/bible/BibleHome"));
+const ReadRedirect = lazy(() => import("./pages/bible/BibleHome").then((m) => ({ default: m.ReadRedirect })));
+const Reader = lazy(() => import("./pages/bible/Reader"));
+const BibleSearch = lazy(() => import("./pages/bible/Search"));
+const PlanList = lazy(() => import("./pages/bible/Plans").then((m) => ({ default: m.PlanList })));
+const PlanDetail = lazy(() => import("./pages/bible/Plans").then((m) => ({ default: m.PlanDetail })));
+const Saved = lazy(() => import("./pages/bible/Saved"));
+
+/**
+ * If a page's code can't load (usually: offline and never visited), show a calm,
+ * useful message instead of a blank screen.
+ */
+class RouteBoundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  componentDidUpdate(prev) { if (prev.resetKey !== this.props.resetKey && this.state.error) this.setState({ error: null }); }
+  render() {
+    if (!this.state.error) return this.props.children;
+    const offline = typeof navigator !== "undefined" && !navigator.onLine;
+    return (
+      <section className="container-site flex min-h-[70vh] flex-col justify-center py-section" role="alert">
+        <p className="eyebrow mb-6">{offline ? "You're offline" : "Something went wrong"}</p>
+        <h1 className="max-w-3xl text-display-l">{offline ? "This page isn’t saved on your device yet." : "This page didn’t load properly."}</h1>
+        <p className="mt-6 max-w-prose text-lede text-ink-2">{offline ? "Pages you've opened before, and Bible chapters you've read, still work without a connection." : "Please try again. If it keeps happening, let us know."}</p>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <button type="button" onClick={() => location.reload()} className="btn-primary">Try again</button>
+          <a href="/bible" className="btn-outline">Open the Bible</a>
+          <a href="/" className="btn-outline">Home</a>
+        </div>
+      </section>
+    );
+  }
+}
 
 /** Scroll to top on route change, or to the #hash target when present. */
 function ScrollManager() {
@@ -44,6 +79,7 @@ function Main() {
       }
     >
     <main id="main" tabIndex={-1} className={`flex-1 outline-none ${isHome ? "" : "pt-[72px] md:pt-20"}`}>
+        <RouteBoundary resetKey={pathname}>
         <div key={isHome ? "home" : pathname} className={isHome ? undefined : "page-enter"}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -60,9 +96,18 @@ function Main() {
           <Route path="/resources" element={<Navigate to="/give" replace />} />
           <Route path="/prayer" element={<Prayer />} />
           <Route path="/link" element={<Links />} />
+          <Route path="/live" element={<Live />} />
+          <Route path="/bible" element={<BibleHome />} />
+          <Route path="/bible/read" element={<ReadRedirect />} />
+          <Route path="/bible/read/:book/:chapter" element={<Reader />} />
+          <Route path="/bible/search" element={<BibleSearch />} />
+          <Route path="/bible/plans" element={<PlanList />} />
+          <Route path="/bible/plans/:id" element={<PlanDetail />} />
+          <Route path="/bible/saved" element={<Saved />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </div>
+        </RouteBoundary>
     </main>
     <SiteFooter />
     </Suspense>
@@ -76,6 +121,7 @@ export default function App() {
       <div className="flex min-h-screen flex-col">
         <SiteHeader />
         <Main />
+        <Toaster />
       </div>
     </BrowserRouter>
   );

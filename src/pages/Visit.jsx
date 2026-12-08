@@ -7,6 +7,7 @@ import { FindUs, SundayTimeline, WeeklyRhythm } from "../components/sections";
 import { ContactForm } from "../components/forms";
 
 const expectations = [
+  { title: "What should I wear?", text: "There’s no dress code. Come as you are." },
   { title: "Where to go", text: `All Sunday gatherings hold in the Church Auditorium at ${church.address.line1}, ${church.address.line2}, ${church.address.city}.` },
   { title: "For your children", text: "Children Church provides a safe, engaging space where young children learn Bible stories in ways they understand." },
   { title: "Can't make it in person?", text: "Sunday and midweek services stream live on our YouTube channel and Facebook page." },

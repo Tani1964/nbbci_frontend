@@ -1,5 +1,7 @@
-import { useMemo } from "react";
-import { PiFacebookLogo } from "react-icons/pi";
+import { useMemo, useState } from "react";
+import { PiFacebookLogo, PiCalendarPlus, PiListBullets, PiCalendarBlank } from "react-icons/pi";
+import { eventIcs } from "../lib/ics";
+import { downloadIcs } from "../lib/schedule";
 import { church, programme } from "../data/church";
 import { usePageMeta, useReveal } from "../lib/hooks";
 import { ButtonLink, PageHeader, SectionHeading } from "../components/ui";
@@ -16,6 +18,58 @@ function DateBlock({ start, end }) {
       <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-ink-2">
         {end ? `to ${fmt(end, { day: "numeric", month: "short" })}` : fmt(start, { weekday: "short" })}
       </p>
+    </div>
+  );
+}
+
+/** Month grid for the programme's month(s). Weeks start on Sunday, as the church's week does. */
+function MonthGrid({ items }) {
+  const months = [...new Set(items.map((i) => i.start.slice(0, 7)))];
+  const [idx, setIdx] = useState(0);
+  const ym = months[idx];
+  if (!ym) return null;
+  const [y, m] = ym.split("-").map(Number);
+  const first = new Date(y, m - 1, 1);
+  const daysIn = new Date(y, m, 0).getDate();
+  const cells = Array.from({ length: Math.ceil((first.getDay() + daysIn) / 7) * 7 }, (_, i) => i - first.getDay() + 1);
+  const iso = (d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const on = (d) => items.filter((it) => iso(d) >= it.start && iso(d) <= (it.end ?? it.start));
+  const today = new Date();
+  const isToday = (d) => today.getFullYear() === y && today.getMonth() === m - 1 && today.getDate() === d;
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        <p className="font-display text-display-s">{first.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>
+        {months.length > 1 && (
+          <div className="flex gap-2">
+            <button type="button" disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="btn-outline !min-h-[40px] !px-4 disabled:opacity-30">Previous</button>
+            <button type="button" disabled={idx === months.length - 1} onClick={() => setIdx(idx + 1)} className="btn-outline !min-h-[40px] !px-4 disabled:opacity-30">Next</button>
+          </div>
+        )}
+      </div>
+      <table className="w-full table-fixed border-collapse text-left">
+        <caption className="sr-only">{first.toLocaleDateString("en-GB", { month: "long", year: "numeric" })} programme</caption>
+        <thead><tr>{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => <th key={d} scope="col" className="pb-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink-2">{d}</th>)}</tr></thead>
+        <tbody>
+          {Array.from({ length: cells.length / 7 }, (_, r) => (
+            <tr key={r}>
+              {cells.slice(r * 7, r * 7 + 7).map((d, c) => (
+                <td key={c} className={`h-28 border hairline align-top ${d < 1 || d > daysIn ? "bg-ink/[0.02]" : ""}`}>
+                  {d >= 1 && d <= daysIn && (
+                    <div className="flex h-full flex-col gap-1 p-1.5">
+                      <span className={`self-start text-sm tabular-nums ${isToday(d) ? "grid h-6 w-6 place-items-center rounded-full bg-plum font-semibold text-plum-ink" : "text-ink-2"}`}>{d}</span>
+                      {on(d).slice(0, 3).map((it) => (
+                        <span key={it.title + it.start} className={`truncate rounded-sm px-1.5 py-0.5 text-[0.72rem] font-semibold leading-tight ${it.season ? "bg-ochre/25 text-ink" : "bg-plum/10 text-plum"}`} title={`${it.title} · ${it.time}`}>{it.title}</span>
+                      ))}
+                      {on(d).length > 3 && <span className="text-[0.7rem] text-ink-2">+{on(d).length - 3} more</span>}
+                    </div>
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -39,6 +93,14 @@ function EventRow({ item, muted }) {
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.9375rem] md:col-span-5 md:mt-1">
           <dt className="text-ink-2">Time</dt><dd>{item.time}</dd>
           {item.place && (<><dt className="text-ink-2">Where</dt><dd>{item.place}</dd></>)}
+          {!muted && (
+            <dd className="col-span-2 mt-2">
+              <button type="button" onClick={() => downloadIcs(eventIcs(item), `${item.title.replace(/\W+/g, "-").toLowerCase()}.ics`)}
+                className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-plum underline decoration-plum/30 underline-offset-4 hover:decoration-plum">
+                <PiCalendarPlus aria-hidden className="h-4 w-4" /> Add to calendar<span className="sr-only">: {item.title}</span>
+              </button>
+            </dd>
+          )}
         </dl>
       </div>
     </li>
@@ -49,6 +111,7 @@ export default function Events() {
   usePageMeta({ title: "Events", description: `Weekly gatherings and the monthly programme at ${church.name}, ${church.town}.`, path: "/events" });
   useReveal("events");
 
+  const [view, setView] = useState("list");
   const now = new Date();
   const { upcoming, past } = useMemo(() => {
     const up = [], gone = [];
@@ -84,7 +147,16 @@ export default function Events() {
           </div>
 
           {upcoming.length ? (
-            <ul className="border-t-2 border-ink">{upcoming.map((it) => <EventRow key={it.start + it.title} item={it} />)}</ul>
+            <>
+              <div role="group" aria-label="View" className="mb-6 hidden gap-2 md:flex">
+                <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")} className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 text-sm font-semibold ${view === "list" ? "border-ink bg-ink text-paper" : "border-ink/20"}`}><PiListBullets aria-hidden className="h-4 w-4" /> List</button>
+                <button type="button" aria-pressed={view === "month"} onClick={() => setView("month")} className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 text-sm font-semibold ${view === "month" ? "border-ink bg-ink text-paper" : "border-ink/20"}`}><PiCalendarBlank aria-hidden className="h-4 w-4" /> Month</button>
+              </div>
+              {view === "month" ? (
+                <div className="hidden md:block"><MonthGrid items={programme.items} /></div>
+              ) : null}
+              <ul className={`border-t-2 border-ink ${view === "month" ? "md:hidden" : ""}`}>{upcoming.map((it) => <EventRow key={it.start + it.title} item={it} />)}</ul>
+            </>
           ) : (
             <div className="grid gap-8 border-t-2 border-ink pt-10 md:grid-cols-12" data-reveal>
               <div className="md:col-span-7">

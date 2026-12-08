@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { PiPlayFill, PiMagnifyingGlass, PiYoutubeLogo, PiBroadcast, PiPlaylist } from "react-icons/pi";
 import { embeds, socials } from "../data/church";
 import { gallery, recordingKinds, recordings } from "../data/media";
@@ -55,7 +55,9 @@ export default function Media() {
 
   return (
     <>
-      <PageHeader eyebrow="Watch & listen" title={<>Worship with us, <em>wherever</em> you are.</>} lede="Services stream live on Sundays at 9:30 AM and Wednesdays at 5:30 PM. Catch up on recent recordings below." />
+      <PageHeader eyebrow="Watch & listen" title={<>Worship with us, <em>wherever</em> you are.</>} lede="Services stream live on Sundays at 9:30 AM and Wednesdays at 5:30 PM. Catch up on recent recordings below." >
+        <Link to="/live" className="link-arrow mt-8">Go to the live page</Link>
+      </PageHeader>
 
       {/* Featured player */}
       <section aria-label="Video player" className="container-site" ref={playerRef}>
