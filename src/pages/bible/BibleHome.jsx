@@ -1,11 +1,11 @@
-import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
-import { PiArrowRight, PiMagnifyingGlass } from "react-icons/pi";
-import { formatReference, parseReference, translationById } from "../../lib/bible";
+import { Link, Navigate } from "react-router-dom";
+import { PiArrowRight } from "react-icons/pi";
+import { formatReference, translationById } from "../../lib/bible";
 import { useStudy } from "../../lib/study";
 import { PLANS, planProgress } from "../../lib/plans";
 import { usePageMeta, useReveal } from "../../lib/hooks";
 import { BibleNav, DailyVerse } from "../../components/bible/common";
+import BibleSearchBox from "../../components/bible/BibleSearchBox";
 
 const STARTS = [
   { label: "The Lord is my shepherd", ref: "Psalm 23", to: "/bible/read/PSA/23" },
@@ -27,17 +27,8 @@ export default function BibleHome() {
   usePageMeta({ title: "The Bible", description: "Read the Bible online: verse of the day, reading plans, search, highlights and notes, in open translations including the Berean Standard Bible and King James Version.", path: "/bible" });
   useReveal("bible-home");
   const st = useStudy();
-  const navigate = useNavigate();
-  const [q, setQ] = useState("");
   const last = st.history[0];
   const active = PLANS.filter((p) => st.plans[p.id]);
-
-  const submit = (e) => {
-    e.preventDefault();
-    const r = parseReference(q);
-    if (r) navigate(`/bible/read/${r.book}/${r.chapter}${r.verse ? `?v=${r.verse}` : ""}`);
-    else if (q.trim()) navigate(`/bible/search?q=${encodeURIComponent(q.trim())}`);
-  };
 
   return (
     <>
@@ -49,12 +40,8 @@ export default function BibleHome() {
           <p className="mt-6 max-w-prose text-lede text-ink-2">
             Read, search and study the Scriptures in open translations. Highlights, notes and reading plans stay private on your own device.
           </p>
-          <form onSubmit={submit} role="search" className="relative mt-10 max-w-xl">
-            <label htmlFor="bible-q" className="sr-only">Go to a passage or search the Bible</label>
-            <PiMagnifyingGlass aria-hidden className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-2" />
-            <input id="bible-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try “John 3:16”, “Ps 23” or “peace”" className="field !min-h-[56px] rounded-full !pl-12 !pr-28 text-lg" />
-            <button className="btn-primary absolute right-1.5 top-1/2 -translate-y-1/2 !min-h-[44px]">Go</button>
-          </form>
+          <BibleSearchBox size="lg" className="mt-10 max-w-xl" placeholder="Try “John 3:16”, “Ps 23” or “peace”" label="Go to a passage or search the Bible" />
+          <p className="mt-3 text-sm text-ink-2">Or <Link to="/bible/search#browse-h" className="font-semibold text-plum underline underline-offset-4">browse by book, chapter and verse</Link>.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             {last ? (
               <Link to={`/bible/read/${last.b}/${last.c}`} className="btn-outline">

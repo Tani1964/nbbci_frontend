@@ -2,12 +2,13 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   PiCaretLeft, PiCaretRight, PiCaretDown, PiTextAa, PiArrowsOutSimple, PiArrowsInSimple, PiBookmarkSimple, PiBookmarkSimpleFill,
-  PiNotePencil, PiCopy, PiShareNetwork, PiFolderSimplePlus, PiX, PiEraser, PiMagnifyingGlass, PiArrowClockwise,
+  PiNotePencil, PiCopy, PiShareNetwork, PiFolderSimplePlus, PiX, PiEraser, PiArrowClockwise,
 } from "react-icons/pi";
-import { TRANSLATIONS, adjacentChapter, bookById, fetchChapter, formatReference, parseReference, translationById, verseText } from "../../lib/bible";
+import { TRANSLATIONS, adjacentChapter, bookById, fetchChapter, formatReference, translationById, verseText } from "../../lib/bible";
 import { HIGHLIGHTS, study, useStudy, verseKey } from "../../lib/study";
 import { usePageMeta } from "../../lib/hooks";
 import BookPicker from "../../components/bible/BookPicker";
+import BibleSearchBox from "../../components/bible/BibleSearchBox";
 import { BibleNav, shareOrCopy, toast, useChapter } from "../../components/bible/common";
 
 const THEMES = [
@@ -155,7 +156,6 @@ export default function Reader() {
   const [noteOpen, setNoteOpen] = useState(false);
   const [collOpen, setCollOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
-  const [jump, setJump] = useState("");
   const [focus, setFocus] = useState(false);
   const [flash, setFlash] = useState(null);
   const headingRef = useRef(null);
@@ -220,13 +220,6 @@ export default function Reader() {
   };
   const allBookmarked = selKeys.length > 0 && selKeys.every((k) => st.bookmarks.some((x) => x.key === k));
 
-  const onJump = (e) => {
-    e.preventDefault();
-    const r = parseReference(jump);
-    if (r) { setJump(""); navigate(`/bible/read/${r.book}/${r.chapter}${r.verse ? `?v=${r.verse}` : ""}`); }
-    else navigate(`/bible/search?q=${encodeURIComponent(jump)}`);
-  };
-
   const paragraphs = useMemo(() => (primary.data ? toParagraphs(primary.data.blocks) : []), [primary.data]);
   const secondaryVerses = useMemo(() => new Map((secondary.data?.blocks ?? []).filter((x) => x.type === "verse").map((x) => [x.n, x])), [secondary.data]);
 
@@ -255,11 +248,9 @@ export default function Reader() {
             className="min-h-[40px] rounded-full border border-ink/15 bg-transparent px-3 text-sm font-semibold">
             {TRANSLATIONS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
           </select>
-          <form onSubmit={onJump} className="relative ml-auto hidden min-w-0 flex-1 sm:block sm:max-w-xs" role="search">
-            <label className="sr-only" htmlFor="jump">Go to a passage or search</label>
-            <PiMagnifyingGlass aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
-            <input id="jump" value={jump} onChange={(e) => setJump(e.target.value)} placeholder="Go to “Ps 23” or search" className="field !min-h-[40px] rounded-full !py-2 pl-9 text-sm" />
-          </form>
+          <div className="ml-auto hidden min-w-0 flex-1 sm:block sm:max-w-xs">
+            <BibleSearchBox size="sm" placeholder="Go to “Ps 23” or search" label="Go to a passage or search" keepText={false} />
+          </div>
           <button type="button" onClick={() => setPanel((p) => !p)} aria-expanded={panel} aria-controls="reader-settings" className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5 sm:ml-0 ml-auto" aria-label="Reading settings">
             <PiTextAa aria-hidden className="h-5 w-5" />
           </button>

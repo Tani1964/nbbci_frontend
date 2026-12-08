@@ -148,8 +148,9 @@ export async function fetchChapter(translation, book, chapter, { signal } = {}) 
  * Keyword / phrase search via Bible SuperSearch. Returns up to `limit` verses:
  * [{ book, chapter, verse, text }]. Book ids are mapped from SuperSearch's 1-66 numbering.
  */
-export async function searchBible(query, { translation = "web", limit = 60, signal } = {}) {
-  const url = `${SEARCH_API}?bible=${encodeURIComponent(translation)}&search=${encodeURIComponent(query)}&search_type=and&page_all=true`;
+export async function searchBible(query, { translation = "web", limit = 60, signal, reference = null, match = "and" } = {}) {
+  const type = ["and", "or", "phrase"].includes(match) ? match : "and";
+  const url = `${SEARCH_API}?bible=${encodeURIComponent(translation)}&search=${encodeURIComponent(query)}&search_type=${type}&page_all=true${reference ? `&reference=${encodeURIComponent(reference)}` : ""}`;
   let res;
   try {
     res = await fetch(url, { signal });
@@ -161,7 +162,8 @@ export async function searchBible(query, { translation = "web", limit = 60, sign
   let json;
   try { json = await res.json(); } catch { json = null; }
   // SuperSearch answers "no results" with HTTP 400 and an explanatory error; that is an empty result, not a failure.
-  if (!res.ok) {
+  const capped = json?.errors?.some((e) => /limited to/i.test(e)) ?? false;
+  if (!res.ok && !json?.results?.length) {
     if (json?.errors?.some((e) => /no results/i.test(e))) return { results: [], total: 0 };
     throw new BibleError("The search service didn't respond. Please try again shortly.", "server");
   }
@@ -172,9 +174,9 @@ export async function searchBible(query, { translation = "web", limit = 60, sign
       for (const [v, obj] of Object.entries(verses)) {
         const book = BOOKS[(obj.book ?? r.book_id) - 1]?.id;
         if (book) out.push({ book, chapter: Number(ch), verse: Number(v), text: obj.text });
-        if (out.length >= limit) return { results: out, total: json.paging?.total ?? out.length };
+        if (out.length >= limit) return { results: out, total: json.paging?.total ?? out.length, capped };
       }
     }
   }
-  return { results: out, total: json.paging?.total ?? out.length };
+  return { results: out, total: json.paging?.total ?? out.length, capped };
 }
