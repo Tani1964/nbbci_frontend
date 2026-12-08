@@ -159,6 +159,20 @@ export default function Reader() {
   const [focus, setFocus] = useState(false);
   const [flash, setFlash] = useState(null);
   const headingRef = useRef(null);
+  const toolbarRef = useRef(null);
+  const panelBtn = useRef(null);
+  const closePanel = (refocus = false) => { setPanel(false); if (refocus) panelBtn.current?.focus(); };
+
+  // The settings panel closes on Escape, on a tap outside the toolbar, and when the chapter changes.
+  useEffect(() => { setPanel(false); }, [book, chapter]);
+  useEffect(() => {
+    if (!panel) return;
+    const onDown = (e) => { if (!toolbarRef.current?.contains(e.target)) setPanel(false); };
+    const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); closePanel(true); } };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey, true);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey, true); };
+  }, [panel]);
 
   const label = b ? formatReference({ book, chapter }) : "Not found";
   usePageMeta({ title: `${label} (${translationById(translation).label}) · Bible`, description: `Read ${label} in the ${translationById(translation).name} on the New Birth Baptist Church website.`, path: `/bible/read/${book}/${chapter}` });
@@ -238,7 +252,7 @@ export default function Reader() {
       <div className="reader-chrome"><BibleNav /></div>
 
       {/* Toolbar */}
-      <div className="reader-toolbar sticky top-[72px] z-30 border-b hairline bg-[var(--reader-bg)]/95 backdrop-blur md:top-20">
+      <div ref={toolbarRef} className="reader-toolbar sticky top-[72px] z-30 border-b hairline bg-[var(--reader-bg)] md:top-20">
         <div className="container-site flex flex-wrap items-center gap-2 py-2">
           <button type="button" onClick={() => setPicker(true)} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 font-display text-xl hover:bg-ink/5" aria-haspopup="dialog">
             {label} <PiCaretDown aria-hidden className="h-4 w-4 text-ink-2" />
@@ -251,7 +265,7 @@ export default function Reader() {
           <div className="ml-auto hidden min-w-0 flex-1 sm:block sm:max-w-xs">
             <BibleSearchBox size="sm" placeholder="Go to “Ps 23” or search" label="Go to a passage or search" keepText={false} />
           </div>
-          <button type="button" onClick={() => setPanel((p) => !p)} aria-expanded={panel} aria-controls="reader-settings" className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5 sm:ml-0 ml-auto" aria-label="Reading settings">
+          <button ref={panelBtn} type="button" onClick={() => setPanel((p) => !p)} aria-expanded={panel} aria-controls="reader-settings" className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5 sm:ml-0 ml-auto" aria-label="Reading settings">
             <PiTextAa aria-hidden className="h-5 w-5" />
           </button>
           <button type="button" onClick={() => setFocus((f) => !f)} aria-pressed={focus} className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5" aria-label={focus ? "Leave focus mode" : "Focus mode"} title={focus ? "Leave focus mode (Esc)" : "Focus mode"}>
@@ -260,7 +274,7 @@ export default function Reader() {
         </div>
 
         {panel && (
-          <div id="reader-settings" className="container-site grid gap-5 border-t hairline py-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div id="reader-settings" className="container-site relative grid max-h-[calc(100dvh-9rem)] gap-5 overflow-y-auto overscroll-contain border-t hairline pb-5 pt-4 shadow-[0_12px_24px_-12px_rgb(0_0_0/0.35)] sm:grid-cols-2 lg:grid-cols-5">
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-2">Text size</p>
               <div className="flex items-center gap-2">
@@ -290,6 +304,9 @@ export default function Reader() {
               <label className="flex min-h-[32px] items-center gap-2"><input type="checkbox" checked={settings.footnotes} onChange={(e) => study.setSetting("footnotes", e.target.checked)} className="h-4 w-4 accent-[rgb(var(--plum))]" /> Show footnotes</label>
             </div>
             <SaveOffline translation={translation} book={book} />
+            <div className="flex justify-end sm:col-span-2 lg:col-span-5">
+              <button type="button" onClick={() => closePanel(true)} className="btn-primary !min-h-[44px]">Done</button>
+            </div>
           </div>
         )}
       </div>
