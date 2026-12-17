@@ -4,7 +4,8 @@ import { eventIcs } from "../lib/ics";
 import { downloadIcs } from "../lib/schedule";
 import { supabaseConfigured } from "../lib/supabase";
 import RegistrationForm from "../components/community/RegistrationForm";
-import { church, programme } from "../data/church";
+import { church } from "../data/church";
+import { useEvents, useProgramme } from "../lib/content";
 import { usePageMeta, useReveal } from "../lib/hooks";
 import { ButtonLink, PageHeader, SectionHeading } from "../components/ui";
 import { SundayTimeline, WeeklyRhythm } from "../components/sections";
@@ -126,13 +127,13 @@ export default function Events() {
   useReveal("events");
 
   const [view, setView] = useState("list");
-  const now = new Date();
+  const events = useEvents();
+  const programme = useProgramme();
   const { upcoming, past } = useMemo(() => {
-    const up = [], gone = [];
-    for (const it of programme.items) (toDate(it.end ?? it.start) >= now ? up : gone).push(it);
-    return { upcoming: up, past: gone };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const now = new Date(), up = [], gone = [];
+    for (const it of events) (toDate(it.end ?? it.start) >= now ? up : gone).push(it);
+    return { upcoming: up, past: gone.reverse() };
+  }, [events]);
 
   return (
     <>
@@ -167,9 +168,9 @@ export default function Events() {
                 <button type="button" aria-pressed={view === "month"} onClick={() => setView("month")} className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 text-sm font-semibold ${view === "month" ? "border-ink bg-ink text-paper" : "border-ink/20"}`}><PiCalendarBlank aria-hidden className="h-4 w-4" /> Month</button>
               </div>
               {view === "month" ? (
-                <div className="hidden md:block"><MonthGrid items={programme.items} /></div>
+                <div className="hidden md:block"><MonthGrid items={events} /></div>
               ) : null}
-              <ul className={`border-t-2 border-ink ${view === "month" ? "md:hidden" : ""}`}>{upcoming.map((it) => <EventRow key={it.start + it.title} item={it} />)}</ul>
+              <ul className={`border-t-2 border-ink ${view === "month" ? "md:hidden" : ""}`}>{upcoming.map((it) => <EventRow key={it.id ?? it.start + it.title} item={it} />)}</ul>
             </>
           ) : (
             <div className="grid gap-8 border-t-2 border-ink pt-10 md:grid-cols-12" data-reveal>
@@ -189,10 +190,10 @@ export default function Events() {
           {past.length > 0 && (
             <details className="group mt-14">
               <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between border-y hairline py-3 font-semibold marker:hidden">
-                Past programme · {programme.label}
+                Recent past events
                 <span aria-hidden className="text-2xl font-normal text-plum transition-transform duration-300 group-open:rotate-45">+</span>
               </summary>
-              <ul>{past.map((it) => <EventRow key={it.start + it.title} item={it} muted />)}</ul>
+              <ul>{past.map((it) => <EventRow key={it.id ?? it.start + it.title} item={it} muted />)}</ul>
             </details>
           )}
         </div>

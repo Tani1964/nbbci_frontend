@@ -1,10 +1,6 @@
-// Tech training centre: courses open for registration.
-// To add a course, add an entry here; it appears on /training and in the form.
-// Course ids are stored with each registration ("training:<id>"), so don't rename an id once
-// people have registered for it.
-//
-// CONFIRM with the centre and fill in as known (leave null to hide):
-//   duration, schedule, fee, start date, venue, what's covered, contact for enquiries.
+// Tech training centre: the built-in copy of its courses and details.
+// Staff edit the live versions in the dashboard (Staff → Training centre); this file is only the
+// starting content and the fallback when the database can't be reached.
 
 export const centre = {
   name: "Tech Training Centre", // CONFIRM the centre's name
@@ -31,21 +27,7 @@ export const courses = [
   },
 ];
 
-// Questions in the form; stored in the registration's "details".
-export const classTimes = [
-  { id: "weekday-morning", label: "Weekday mornings" },
-  { id: "weekday-evening", label: "Weekday evenings" },
-  { id: "saturday", label: "Saturdays" },
-];
-export const experience = [
-  { id: "new", label: "New to computers" },
-  { id: "some", label: "I use one sometimes" },
-  { id: "confident", label: "Confident with computers" },
-];
-export const laptop = [
-  { id: "yes", label: "Yes, I'll bring my own laptop" },
-  { id: "no", label: "No, I don't have one" },
-  { id: "unsure", label: "Not sure yet" },
-];
-
-export const labelOf = (list, id) => list.find((x) => x.id === id)?.label ?? id;
+// Choices the form offers. Registrations store the words chosen.
+export const classTimes = ["Weekday mornings", "Weekday evenings", "Saturdays"];
+export const experience = ["New to computers", "I use one sometimes", "Confident with computers"];
+export const laptop = ["Yes, I'll bring my own laptop", "No, I don't have one", "Not sure yet"];

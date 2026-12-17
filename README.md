@@ -28,7 +28,9 @@ npx supabase test db   # database security tests (needs `npx supabase start`)
 
 `/` · `/about-us` · `/ministries` · `/events` · `/media` · `/live` · `/visit` · `/give` · `/prayer` · `/link`
 
-Tech training centre: `/training` (`?course=graphic-design` preselects a course). Courses and the centre's details live in `src/data/training.js`; registrations appear in Staff → Registrations.
+Tech training centre: `/training` (`?course=graphic-design` preselects a course); registrations appear in Staff → Registrations.
+
+**Editing content:** staff (moderators and admins) edit events, the month's programme theme, training courses and the centre's details at `/staff` → **Events** and **Training centre**. These live in Supabase (`events`, `courses`, `site_content`); every change is audited. Public pages read them with one plain request each (no Supabase library for visitors), cache the last copy on the device, and fall back to the built-in copies in `src/data/church.js` (`programme`) and `src/data/training.js` if the database is unreachable or not configured (`src/lib/content.js`).
 
 Bible: `/bible` (today) · `/bible/read/:book/:chapter` (reader; `?v=16` jumps to a verse, `?t=eng_kjv` or `?t=yor_bib` overrides the translation) · `/bible/search?q=` · `/bible/plans` · `/bible/plans/:id` · `/bible/saved`
 

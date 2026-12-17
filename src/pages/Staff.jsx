@@ -6,8 +6,9 @@ import { PiDownloadSimple } from "react-icons/pi";
 import { useAuth } from "../lib/auth";
 import { friendlyError, supabaseConfigured } from "../lib/supabase";
 import { usePageMeta } from "../lib/hooks";
-import { classTimes, experience, laptop, labelOf } from "../data/training";
 import { toast } from "../components/Toast";
+import EventsEditor from "../components/staff/EventsEditor";
+import TrainingEditor from "../components/staff/TrainingEditor";
 
 const when = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -124,11 +125,7 @@ function PrivateRequests({ sb }) {
 
 // What a registration is for, and a training registrant's answers in words.
 const forLabel = (r) => (r.kind === "first_visit" ? "First visits" : r.kind === "training" ? `Training: ${r.event_title}` : r.event_title);
-const detailsText = (r) => (r.details ? [
-  r.details.time && labelOf(classTimes, r.details.time),
-  r.details.experience && labelOf(experience, r.details.experience),
-  r.details.laptop && `Laptop: ${labelOf(laptop, r.details.laptop)}`,
-].filter(Boolean).join(" · ") : "");
+const detailsText = (r) => (r.details ? [r.details.time, r.details.experience, r.details.laptop && `Laptop: ${r.details.laptop}`].filter(Boolean).join(" · ") : "");
 const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 function Registrations({ sb }) {
   const q = useQuery(() => sb.from("registrations").select("id, created_at, kind, event_title, event_date, full_name, email, phone, party_size, notes, details, status").order("created_at", { ascending: false }).limit(1000), [sb]);
@@ -200,7 +197,7 @@ function Team({ sb, me }) {
   };
   return (
     <>
-      <p className="mb-6 max-w-prose text-sm text-ink-2">People appear here after they sign in once at /account. Moderators can review prayer requests and registrations; admins can also manage roles and read the audit log.</p>
+      <p className="mb-6 max-w-prose text-sm text-ink-2">People appear here after they sign in once at /account. Moderators can review prayer requests and registrations, and edit events and the training centre; admins can also manage roles and read the audit log.</p>
       <Err msg={q.error} />
       {q.loading ? <p className="text-ink-2">Loading…</p> : (
         <ul className="border-t hairline">
@@ -255,7 +252,7 @@ export default function Staff() {
     return () => m.remove();
   }, []);
 
-  const tabs = [["overview", "Overview"], ["wall", "Prayer wall"], ["private", "Prayer & follow-up"], ["registrations", "Registrations"], ...(isAdmin ? [["team", "Team"], ["audit", "Audit log"]] : [])];
+  const tabs = [["overview", "Overview"], ["wall", "Prayer wall"], ["private", "Prayer & follow-up"], ["registrations", "Registrations"], ["events", "Events"], ["training", "Training centre"], ...(isAdmin ? [["team", "Team"], ["audit", "Audit log"]] : [])];
   const sb = client();
 
   let body;
@@ -276,6 +273,8 @@ export default function Staff() {
         {tab === "wall" && <WallQueue sb={sb} />}
         {tab === "private" && <PrivateRequests sb={sb} />}
         {tab === "registrations" && <Registrations sb={sb} />}
+        {tab === "events" && <EventsEditor sb={sb} />}
+        {tab === "training" && <TrainingEditor sb={sb} />}
         {tab === "team" && isAdmin && <Team sb={sb} me={user.id} />}
         {tab === "audit" && isAdmin && <Audit sb={sb} />}
       </div>

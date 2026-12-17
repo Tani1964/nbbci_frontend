@@ -25,6 +25,7 @@ npx supabase db push                                  # applies supabase/migrati
 1. `supabase/migrations/20261208120000_platform.sql`
 2. `supabase/migrations/20261208120100_retention_schedule.sql`
 3. `supabase/migrations/20261217120000_training_registrations.sql` (tech training centre course registrations)
+4. `supabase/migrations/20261217130000_editable_content.sql` (events, courses and settings that staff edit in the dashboard; starts with the content the site already shows)
 
 ## 3. Sign-in emails
 Dashboard → **Authentication**:

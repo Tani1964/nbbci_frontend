@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PiCheckCircle } from "react-icons/pi";
 import { friendlyError, getSupabase } from "../../lib/supabase";
-import { courses, classTimes, experience, laptop } from "../../data/training";
+import { useCourses, useTrainingSettings } from "../../lib/content";
 
 const err = "text-sm font-semibold text-[#b42318] dark:text-[#ff9b8f]";
 
@@ -14,9 +14,9 @@ function Choice({ name, options, value, onChange, legend, hint }) {
       {hint && <p className="-mt-1 mb-2 text-xs text-ink-2">{hint}</p>}
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <label key={o.id} className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 text-sm transition-colors ${value === o.id ? "border-plum bg-plum/10 font-semibold text-ink" : "border-ink/15 hover:border-ink/40"}`}>
-            <input type="radio" name={name} value={o.id} checked={value === o.id} onChange={() => onChange(o.id)} className="h-4 w-4 accent-[rgb(var(--plum))]" />
-            {o.label}
+          <label key={o} className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 text-sm transition-colors ${value === o ? "border-plum bg-plum/10 font-semibold text-ink" : "border-ink/15 hover:border-ink/40"}`}>
+            <input type="radio" name={name} value={o} checked={value === o} onChange={() => onChange(o)} className="h-4 w-4 accent-[rgb(var(--plum))]" />
+            {o}
           </label>
         ))}
       </div>
@@ -25,8 +25,10 @@ function Choice({ name, options, value, onChange, legend, hint }) {
 }
 
 export default function TrainingForm({ initialCourse }) {
+  const courses = useCourses().filter((c) => c.open);
+  const { classTimes, experience, laptop } = useTrainingSettings();
   const [f, setF] = useState({
-    course: courses.some((c) => c.id === initialCourse) ? initialCourse : "",
+    course: initialCourse ?? "",
     name: "", phone: "", email: "", time: "", experience: "", laptop: "", notes: "", consent: false,
   });
   const [state, setState] = useState({ status: "idle", error: null });
@@ -35,8 +37,8 @@ export default function TrainingForm({ initialCourse }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    const missing = !course ? "Please choose a course." : !f.time ? "Please choose a class time that suits you."
-      : !f.experience ? "Please tell us how comfortable you are with computers." : !f.laptop ? "Please tell us whether you have a laptop."
+    const missing = !course ? "Please choose a course." : classTimes.length && !f.time ? "Please choose a class time that suits you."
+      : experience.length && !f.experience ? "Please tell us how comfortable you are with computers." : laptop.length && !f.laptop ? "Please tell us whether you have a laptop."
       : !f.consent ? "Please tick the box so we can use your details for your registration." : null;
     if (missing) { setState({ status: "idle", error: missing }); return; }
     setState({ status: "sending", error: null });
@@ -48,7 +50,7 @@ export default function TrainingForm({ initialCourse }) {
       full_name: f.name.trim(),
       phone: f.phone.trim(),
       email: f.email.trim() || null,
-      details: { time: f.time, experience: f.experience, laptop: f.laptop },
+      details: Object.fromEntries(Object.entries({ time: f.time, experience: f.experience, laptop: f.laptop }).filter(([, v]) => v)),
       notes: f.notes.trim() || null,
       consent: true,
     });
@@ -99,9 +101,9 @@ export default function TrainingForm({ initialCourse }) {
         </div>
       </div>
 
-      <Choice name="time" legend="When can you attend?" hint="Your preference; we'll confirm the class times with you." options={classTimes} value={f.time} onChange={set("time")} />
-      <Choice name="experience" legend="How comfortable are you with computers?" hint="Everyone is welcome. This helps us pitch the class." options={experience} value={f.experience} onChange={set("experience")} />
-      <Choice name="laptop" legend="Do you have a laptop to bring?" options={laptop} value={f.laptop} onChange={set("laptop")} />
+      {classTimes.length > 0 && <Choice name="time" legend="When can you attend?" hint="Your preference; we'll confirm the class times with you." options={classTimes} value={f.time} onChange={set("time")} />}
+      {experience.length > 0 && <Choice name="experience" legend="How comfortable are you with computers?" hint="Everyone is welcome. This helps us pitch the class." options={experience} value={f.experience} onChange={set("experience")} />}
+      {laptop.length > 0 && <Choice name="laptop" legend="Do you have a laptop to bring?" options={laptop} value={f.laptop} onChange={set("laptop")} />}
 
       <div>
         <label htmlFor="t-notes" className="field-label">Anything else we should know? <span className="font-normal text-ink-2">(optional)</span></label>
