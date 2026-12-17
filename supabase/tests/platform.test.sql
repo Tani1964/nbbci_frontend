@@ -2,7 +2,7 @@
 -- Each block acts as a real Postgres role (anon / authenticated) with a real JWT subject.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(45);
 
 -- Start from empty tables so counts don't depend on local dev data. Rolled back at the end.
 delete from public.prayer_praying; delete from public.prayer_requests; delete from public.registrations;
@@ -90,11 +90,18 @@ select throws_ok($$ insert into public.registrations (kind, full_name, email, co
 select throws_ok($$ insert into public.registrations (kind, full_name, consent) values ('first_visit', 'No Contact', true) $$,
   '23514', null, 'registration needs an email or phone');
 select is((select count(*)::int from public.registrations), 0, 'a visitor cannot read registrations');
+select lives_ok($$ insert into public.registrations (kind, event_key, event_title, full_name, phone, details, consent)
+  values ('training', 'training:graphic-design', 'Graphic Design', 'Tobi K.', '0803 333 4444', '{"time":"saturday","experience":"some","laptop":"yes"}', true) $$, 'a visitor can register for a training course');
+select throws_ok($$ insert into public.registrations (kind, full_name, phone, consent) values ('training', 'No Course', '0803 555 6666', true) $$,
+  '23514', null, 'a training registration must name its course');
+select throws_ok($$ insert into public.registrations (kind, event_key, event_title, full_name, phone, details, consent)
+  values ('training', 'training:x', 'X', 'Bad Details', '0803 777 8888', '["not","an","object"]', true) $$,
+  '23514', null, 'training details must be an object');
 reset role; select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
 select lives_ok($$ insert into public.registrations (kind, full_name, phone, consent) values ('first_visit', 'Amaka O.', '0803 111 2222', true) $$, 'a member can register a first visit');
 select is((select count(*)::int from public.registrations), 1, 'a member sees only their own registration');
 reset role; select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
-select is((select count(*)::int from public.registrations), 2, 'staff see all registrations');
+select is((select count(*)::int from public.registrations), 3, 'staff see all registrations');
 select is((select status from public.registrations where full_name = 'Bisi A.'), 'new', 'registration status is forced to new');
 select throws_ok($$ update public.registrations set full_name = 'changed' $$, '42501', null, 'staff can change status only, not personal details');
 

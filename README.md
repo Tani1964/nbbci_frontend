@@ -28,6 +28,8 @@ npx supabase test db   # database security tests (needs `npx supabase start`)
 
 `/` · `/about-us` · `/ministries` · `/events` · `/media` · `/live` · `/visit` · `/give` · `/prayer` · `/link`
 
+Tech training centre: `/training` (`?course=graphic-design` preselects a course). Courses and the centre's details live in `src/data/training.js`; registrations appear in Staff → Registrations.
+
 Bible: `/bible` (today) · `/bible/read/:book/:chapter` (reader; `?v=16` jumps to a verse, `?t=eng_kjv` or `?t=yor_bib` overrides the translation) · `/bible/search?q=` · `/bible/plans` · `/bible/plans/:id` · `/bible/saved`
 
 Redirects: `/home` shows the homepage; `/resources` (old giving page) goes to `/give`; `/about` goes to `/about-us`; `/contact` goes to `/visit#contact`.

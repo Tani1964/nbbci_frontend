@@ -6,6 +6,7 @@ import { PiDownloadSimple } from "react-icons/pi";
 import { useAuth } from "../lib/auth";
 import { friendlyError, supabaseConfigured } from "../lib/supabase";
 import { usePageMeta } from "../lib/hooks";
+import { classTimes, experience, laptop, labelOf } from "../data/training";
 import { toast } from "../components/Toast";
 
 const when = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -121,20 +122,27 @@ function PrivateRequests({ sb }) {
   );
 }
 
+// What a registration is for, and a training registrant's answers in words.
+const forLabel = (r) => (r.kind === "first_visit" ? "First visits" : r.kind === "training" ? `Training: ${r.event_title}` : r.event_title);
+const detailsText = (r) => (r.details ? [
+  r.details.time && labelOf(classTimes, r.details.time),
+  r.details.experience && labelOf(experience, r.details.experience),
+  r.details.laptop && `Laptop: ${labelOf(laptop, r.details.laptop)}`,
+].filter(Boolean).join(" · ") : "");
 const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 function Registrations({ sb }) {
-  const q = useQuery(() => sb.from("registrations").select("id, created_at, kind, event_title, event_date, full_name, email, phone, party_size, notes, status").order("created_at", { ascending: false }).limit(1000), [sb]);
+  const q = useQuery(() => sb.from("registrations").select("id, created_at, kind, event_title, event_date, full_name, email, phone, party_size, notes, details, status").order("created_at", { ascending: false }).limit(1000), [sb]);
   const [filter, setFilter] = useState("all");
-  const groups = useMemo(() => [...new Set((q.data ?? []).map((r) => (r.kind === "first_visit" ? "First visits" : r.event_title)))], [q.data]);
-  const rows = (q.data ?? []).filter((r) => filter === "all" || (r.kind === "first_visit" ? "First visits" : r.event_title) === filter);
+  const groups = useMemo(() => [...new Set((q.data ?? []).map(forLabel))], [q.data]);
+  const rows = (q.data ?? []).filter((r) => filter === "all" || forLabel(r) === filter);
   const total = rows.reduce((n, r) => n + (r.status === "cancelled" ? 0 : r.party_size), 0);
   const setStatus = async (id, status) => {
     const { error } = await sb.from("registrations").update({ status }).eq("id", id);
     if (error) toast(friendlyError(error)); else q.reload();
   };
   const exportCsv = () => {
-    const head = ["Registered", "Type", "Event", "Date", "Name", "Email", "Phone", "People", "Notes", "Status"];
-    const lines = rows.map((r) => [r.created_at, r.kind, r.event_title, r.event_date, r.full_name, r.email, r.phone, r.party_size, r.notes, r.status].map(csvCell).join(","));
+    const head = ["Registered", "Type", "Event or course", "Date", "Name", "Email", "Phone", "People", "Details", "Notes", "Status"];
+    const lines = rows.map((r) => [r.created_at, r.kind, r.event_title, r.event_date, r.full_name, r.email, r.phone, r.party_size, detailsText(r), r.notes, r.status].map(csvCell).join(","));
     const url = URL.createObjectURL(new Blob([[head.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `registrations-${filter === "all" ? "all" : filter.replace(/\W+/g, "-").toLowerCase()}.csv` });
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -165,9 +173,9 @@ function Registrations({ sb }) {
                 <tr key={r.id} className="border-b hairline align-top">
                   <td className="py-3 pr-4 font-semibold">{r.full_name}<span className="block text-xs font-normal text-ink-2">{when(r.created_at)}</span></td>
                   <td className="py-3 pr-4">{r.email && <a className="block underline" href={`mailto:${r.email}`}>{r.email}</a>}{r.phone && <a className="block underline" href={`tel:${r.phone}`}>{r.phone}</a>}</td>
-                  <td className="py-3 pr-4">{r.kind === "first_visit" ? "First visit" : r.event_title}</td>
+                  <td className="py-3 pr-4">{r.kind === "first_visit" ? "First visit" : r.kind === "training" ? <>{r.event_title}<span className="block text-xs text-ink-2">Training course</span></> : r.event_title}</td>
                   <td className="py-3 pr-4 tabular-nums">{r.party_size}</td>
-                  <td className="py-3 pr-4 text-ink-2">{r.notes}</td>
+                  <td className="py-3 pr-4 text-ink-2">{detailsText(r) && <span className="block text-ink">{detailsText(r)}</span>}{r.notes}</td>
                   <td className="py-3">
                     <label className="sr-only" htmlFor={`st-${r.id}`}>Status for {r.full_name}</label>
                     <select id={`st-${r.id}`} value={r.status} onChange={(e) => setStatus(r.id, e.target.value)} className="rounded border border-ink/20 bg-transparent px-2 py-1">

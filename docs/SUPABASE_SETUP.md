@@ -24,6 +24,7 @@ npx supabase db push                                  # applies supabase/migrati
 **Or** in the Supabase dashboard → **SQL Editor**: paste and run, in this order:
 1. `supabase/migrations/20261208120000_platform.sql`
 2. `supabase/migrations/20261208120100_retention_schedule.sql`
+3. `supabase/migrations/20261217120000_training_registrations.sql` (tech training centre course registrations)
 
 ## 3. Sign-in emails
 Dashboard → **Authentication**:

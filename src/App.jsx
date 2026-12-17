@@ -11,6 +11,7 @@ const Ministries = lazy(() => import("./pages/Ministries"));
 const Events = lazy(() => import("./pages/Events"));
 const Media = lazy(() => import("./pages/Media"));
 const Visit = lazy(() => import("./pages/Visit"));
+const Training = lazy(() => import("./pages/Training"));
 const Give = lazy(() => import("./pages/Give"));
 const Prayer = lazy(() => import("./pages/Prayer"));
 const Links = lazy(() => import("./pages/Links"));
@@ -97,6 +98,7 @@ function Main() {
           {/* Previous site served giving + prayer at /resources */}
           <Route path="/resources" element={<Navigate to="/give" replace />} />
           <Route path="/prayer" element={<Prayer />} />
+          <Route path="/training" element={<Training />} />
           <Route path="/link" element={<Links />} />
           <Route path="/live" element={<Live />} />
           <Route path="/account" element={<Account />} />
