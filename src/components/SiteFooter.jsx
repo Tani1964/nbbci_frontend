@@ -13,6 +13,7 @@ const columns = [
       { label: "Our pastor", to: "/about-us#pastor" },
       { label: "Ministries", to: "/ministries" },
       { label: "Events", to: "/events" },
+      { label: "Tech training centre", to: "/training" },
     ],
   },
   {

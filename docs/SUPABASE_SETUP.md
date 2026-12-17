@@ -19,11 +19,15 @@ The prayer wall, event registration, member accounts and the staff dashboard are
 ```bash
 npx supabase login
 npx supabase link --project-ref <your-project-ref>   # from the project's URL
-npx supabase db push                                  # applies supabase/migrations/*
+npx supabase db push --remote                         # applies supabase/migrations/* to the live project
+# (without --remote, CLI v3.5+ pushes to the local test database and changes nothing live;
+#  check with: npx supabase migration list --remote)
 ```
 **Or** in the Supabase dashboard → **SQL Editor**: paste and run, in this order:
 1. `supabase/migrations/20261208120000_platform.sql`
 2. `supabase/migrations/20261208120100_retention_schedule.sql`
+3. `supabase/migrations/20261217120000_training_registrations.sql` (tech training centre course registrations)
+4. `supabase/migrations/20261217130000_editable_content.sql` (events, courses and settings that staff edit in the dashboard; starts with the content the site already shows)
 
 ## 3. Sign-in emails
 Dashboard → **Authentication**:

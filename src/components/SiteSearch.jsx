@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PiMagnifyingGlass, PiArrowRight, PiBookOpen } from "react-icons/pi";
-import { about, deacons, pastor, programme, weekly } from "../data/church";
+import { about, deacons, pastor, weekly } from "../data/church";
+import { useEvents } from "../lib/content";
 import { ministries } from "../data/ministries";
 import { recordings } from "../data/media";
 import { formatReference, parseReference } from "../lib/bible";
@@ -23,14 +24,14 @@ const PAGES = [
 ];
 const fmt = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-function buildIndex() {
+function buildIndex(events) {
   const docs = PAGES.map((p) => ({ type: "Page", ...p }));
   for (const m of ministries) {
     docs.push({ type: "Ministry", title: m.title, to: `/ministries#${m.slug}`, text: `${m.description} ${m.coordinator ?? ""}` });
     for (const u of m.units) docs.push({ type: "Team", title: u.title, sub: m.title, to: `/ministries#${m.slug}`, text: u.text });
   }
   for (const w of weekly) docs.push({ type: "Weekly", title: w.title, sub: `${w.day}s · ${w.time}`, to: "/events", text: `${w.subtitle ?? ""} ${w.place}` });
-  for (const it of programme.items) docs.push({ type: "Event", title: it.title, sub: `${fmt(it.start)} · ${it.time}`, to: "/events", text: it.detail ?? "" });
+  for (const it of events) docs.push({ type: "Event", title: it.title, sub: `${fmt(it.start)} · ${it.time}`, to: "/events", text: it.detail ?? "" });
   for (const r of recordings) docs.push({ type: "Recording", title: r.title, sub: fmt(r.date), to: `/media?v=${r.id}`, text: r.kind });
   docs.push({ type: "Leader", title: pastor.name, sub: pastor.role, to: "/about-us#pastor", text: "pastor reverend" });
   for (const d of deacons) docs.push({ type: "Leader", title: d.name, sub: d.role, to: "/about-us", text: "deacon deaconess" });
@@ -59,7 +60,8 @@ export default function SiteSearch({ onClose }) {
   const dialog = useRef(null);
   const input = useRef(null);
   const navigate = useNavigate();
-  const index = useMemo(buildIndex, []);
+  const events = useEvents();
+  const index = useMemo(() => buildIndex(events), [events]);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
 

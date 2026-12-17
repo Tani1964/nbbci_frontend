@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PiArrowRight, PiPlayFill } from "react-icons/pi";
-import { about, church, pastor, programme, sundayFlow, yearTheme } from "../data/church";
+import { about, church, pastor, sundayFlow, yearTheme } from "../data/church";
+import { useEvents } from "../lib/content";
 import { ministries } from "../data/ministries";
 import { recordings } from "../data/media";
 import { usePageMeta, useReveal } from "../lib/hooks";
@@ -184,7 +185,8 @@ const fmtDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-GB", { w
 /** Homepage section for the active season, styled by `season-feature--<id>`. */
 function SeasonFeature({ season }) {
   const [ref, burst] = useBurstOnView();
-  const items = programme.items.filter((i) => inSeason(i, season.id) && new Date(`${i.end ?? i.start}T23:59`) >= new Date());
+  const events = useEvents();
+  const items = events.filter((i) => inSeason(i, season.id) && new Date(`${i.end ?? i.start}T23:59`) >= new Date());
   const [lead, accent, tail] = season.title;
   return (
     <section ref={ref} aria-labelledby="season-title" className={`season-feature season-feature--${season.id} relative overflow-hidden text-cream`}>
