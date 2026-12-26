@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import Home from "./pages/Home";
+import { InstallBanner } from "./components/InstallApp";
 import { Toaster } from "./components/Toast";
 
 // Interior pages are split so the homepage ships the least JavaScript.
@@ -12,6 +13,7 @@ const Events = lazy(() => import("./pages/Events"));
 const Media = lazy(() => import("./pages/Media"));
 const Visit = lazy(() => import("./pages/Visit"));
 const Training = lazy(() => import("./pages/Training"));
+const GetApp = lazy(() => import("./pages/GetApp"));
 const Give = lazy(() => import("./pages/Give"));
 const Prayer = lazy(() => import("./pages/Prayer"));
 const Links = lazy(() => import("./pages/Links"));
@@ -99,6 +101,7 @@ function Main() {
           <Route path="/resources" element={<Navigate to="/give" replace />} />
           <Route path="/prayer" element={<Prayer />} />
           <Route path="/training" element={<Training />} />
+          <Route path="/app" element={<GetApp />} />
           <Route path="/link" element={<Links />} />
           <Route path="/live" element={<Live />} />
           <Route path="/account" element={<Account />} />
@@ -128,6 +131,7 @@ export default function App() {
         <SiteHeader />
         <Main />
         <Toaster />
+        <InstallBanner />
       </div>
     </BrowserRouter>
   );

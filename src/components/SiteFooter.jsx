@@ -23,6 +23,7 @@ const columns = [
       { label: "Watch a service", to: "/media" },
       { label: "Prayer & care", to: "/prayer" },
       { label: "Give", to: "/give" },
+      { label: "Get the app", to: "/app" },
       ...(supabaseConfigured ? [{ label: "Sign in / Create account", to: "/account" }] : []),
     ],
   },

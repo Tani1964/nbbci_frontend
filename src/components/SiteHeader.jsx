@@ -254,7 +254,7 @@ export default function SiteHeader() {
       >
         <nav aria-label="Mobile" className="container-site flex min-h-full flex-col pb-10 pt-6">
           <ul className="border-t hairline">
-            {[{ label: "Home", to: "/" }, ...NAV, { label: "Give", to: "/give" }, { label: "Prayer & care", to: "/prayer" }].map((item, i) => (
+            {[{ label: "Home", to: "/" }, ...NAV, { label: "Give", to: "/give" }, { label: "Prayer & care", to: "/prayer" }, { label: "Get the app", to: "/app" }].map((item, i) => (
               <li
                 key={item.to}
                 className={`border-b hairline transition-[opacity,transform] duration-500 ease-soft ${open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}

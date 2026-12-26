@@ -3,7 +3,7 @@
    - Built assets (/assets/*, /fonts/*): cache first (filenames are versioned or immutable).
    - Bible chapters (bible.helloao.org): stale-while-revalidate, so anything read stays readable offline.
    No personal data is cached; prayer and contact forms always go straight to the network. */
-const VERSION = "nbbc-v2";
+const VERSION = "nbbc-v3";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const BIBLE = "nbbc-bible"; // stable across versions so saved chapters survive updates
