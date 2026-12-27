@@ -27,7 +27,7 @@ const newer = [
 const faces = memberPortraits.flatMap((src, i) => (i % 3 === 1 && newer[Math.floor(i / 3)] ? [src, newer[Math.floor(i / 3)]] : [src])).concat(newer.slice(4));
 
 // ~450-byte blurred preview shown while the hero photo downloads
-const HERO_PLACEHOLDER = "data:image/webp;base64,UklGRjYBAABXRUJQVlA4ICoBAACwBgCdASogABYAPu1iqU2ppaOiMAgBMB2JaACsMzL1yNA7Aa4tifav9rOQhZ6e77UxcppOTpOYx2HOoSvbgADOGWwtsHyMFkhHzYcIlFKhSAI7v69twtHOYaGA9Kf7ZaGI8Hwny8h/ITzL62pdlaoMzf8aFa0grEFqHUKhXEt9LCzKw2pDDdH+OICG7hVZ8erkbRNaMHpriPp6REMVmLxzDUrcyUywZl/VRKdXm8TgnZrfPJJHkTFO2Y2Q8X93iDbmnDq5H0o4V2ObAyIo/T2kzsR/XlGFr+WCRoWz+tJFenVQcmISTLpwTCuYj/mgJmq1kHtcOYT2E3eJAQbIhcHGy8eQX6UUtiBkGxHjt6zzVLV6uiD9zm91muqlKX8SjoeTOgAL54EWDCgA";
+const HERO_PLACEHOLDER = "data:image/webp;base64,UklGRvIAAABXRUJQVlA4IOYAAACQBQCdASogABIAPu1gqE2ppaOiMAgBMB2JaACdMtEnArXArzW5agV83AMdqodpap7fHjMb8ADguzjGAETeFNe2mkz9pR3xG0jufxRw7OQM/1YXZQn1wbkwVMW3zw6acAWZlqZ01tAx8dpUGZtqLYnVNbU4bS0AaDE/z3mJv0CvndSNd3qLVdXz0OJSHujUlQAHMxqb4FZ8A8jYaxiQelZttSR9sqXTZXBCMmEzUCc/k11I1AlpIBa2PPP6vdnYwxAejOzs/d/qXQqrC2bhUX1YMvn39mf+fYruhx8vgzDVQ5xTT9lwAA==";
 const CREST = "/assets/church/brand/nbbc-logo-400.webp";
 const EDGE_LAYERS = 12;
 
@@ -114,12 +114,12 @@ function Hero({ season }) {
   return (
     <section ref={ref} aria-labelledby="hero-title" className={`${mode} relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-aubergine text-cream`}>
       <Picture
-        src="/assets/church/congregation/sunday-worship-drone-view"
+        src="/assets/church/services/sunday-sermon-congregation"
         widths={[640, 1024, 1600]}
         sizes="100vw"
-        alt="The New Birth Baptist Church congregation standing in worship in the auditorium on a Sunday morning"
+        alt="A minister preaching from the stage to the congregation, Bibles open, during a Sunday service at New Birth Baptist Church"
         className="hero-media !absolute -top-[2vh] bottom-0 left-0 right-0 -z-10 !bg-aubergine"
-        focus="50% 40%"
+        focus="32% 35%"
         placeholder={HERO_PLACEHOLDER}
         eager
       />
