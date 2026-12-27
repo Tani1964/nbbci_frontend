@@ -18,9 +18,9 @@
     { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
-    { "src": "/assets/app/narrow-home.jpg", "sizes": "824x1830", "type": "image/jpeg", "form_factor": "narrow", "label": "Home: service times and the next gathering" },
+    { "src": "/assets/app/narrow-home-2.jpg", "sizes": "824x1830", "type": "image/jpeg", "form_factor": "narrow", "label": "Home: service times and the next gathering" },
     { "src": "/assets/app/narrow-bible.jpg", "sizes": "824x1830", "type": "image/jpeg", "form_factor": "narrow", "label": "The Bible, with audio, in many translations" },
-    { "src": "/assets/app/wide-home.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "New Birth Baptist Church, Ikorodu" }
+    { "src": "/assets/app/wide-home-2.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "New Birth Baptist Church, Ikorodu" }
   ],
   "shortcuts": [
     { "name": "Read the Bible", "url": "/bible?source=pwa", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
